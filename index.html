@@ -37,8 +37,8 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
     <h1><span class="dot">。</span>สตටΐบටรี่。 calculator</h1>
     <p>ใส่สภาพหลุมกับลม แล้วดู PB, % แรงตี, Caliper และ Spin ของทุกช็อตทันที — คำนวณด้วยสูตรชุดเดียวกับไฟล์ Excel</p>
     <nav role="tablist">
-      <button role="tab" id="tab-main" aria-selected="true" data-view="main">302_8</button>
-      <button role="tab" id="tab-274" aria-selected="false" data-view="b274">274_0</button>
+      <button role="tab" id="tab-274" aria-selected="true" data-view="b274">274_0</button>
+      <button role="tab" id="tab-main" aria-selected="false" data-view="main">302_8</button>
       <button role="tab" id="tab-320" aria-selected="false" data-view="b320">320_8</button>
       <button role="tab" id="tab-338" aria-selected="false" data-view="b338">338_8</button>
       <button role="tab" id="tab-angle" aria-selected="false" data-view="angle">ตารางองศาลม</button>
@@ -72,7 +72,7 @@ main{padding:20px 0 40px}
 .reset:hover{background:#3e0510}
 </style>
 <main class="wrap">
-<section id="view-main" class="layout" data-book="302_8">
+<section id="view-main" class="layout" data-book="302_8" hidden>
   <aside class="panel">
     <h2>สภาพหลุม</h2>
     <div class="pick" data-pick="302_8" data-sheet="Calculadora"></div>
@@ -138,7 +138,7 @@ h2.sec:first-child{margin-top:0}
     <p class="note">Presented by : mychopperexcel.blogspot.com</p>
   </div>
 </section>
-<section id="view-274" class="layout" data-book="274_0" hidden>
+<section id="view-274" class="layout" data-book="274_0">
   <aside class="panel">
     <h2>สภาพหลุม · 274_0</h2>
     <div class="pick" data-pick="274_0" data-sheet="Calculadora"></div>
@@ -505,10 +505,10 @@ document.addEventListener('click', (e) => {
 // ---- tabs
 function show(view) {
   const map = { main: ['#view-main', '#tab-main'], b274: ['#view-274', '#tab-274'], b320: ['#view-320', '#tab-320'], b338: ['#view-338', '#tab-338'], angle: ['#view-angle', '#tab-angle'] };
-  if (!(view in map)) view = 'main';
+  if (!(view in map)) view = 'b274';
   for (const k in map) { $(map[k][0]).hidden = k !== view; $(map[k][1]).setAttribute('aria-selected', k === view); }
 }
-for (const b of document.querySelectorAll('nav button')) b.addEventListener('click', () => { const v = b.dataset.view; try { location.hash = v === 'main' ? '' : v; } catch (e) {} show(v); });
+for (const b of document.querySelectorAll('nav button')) b.addEventListener('click', () => { const v = b.dataset.view; try { location.hash = v === 'b274' ? '' : v; } catch (e) {} show(v); });
 addEventListener('hashchange', () => show(location.hash.slice(1)));
 show(location.hash.slice(1));
 fillInputs(); render();
