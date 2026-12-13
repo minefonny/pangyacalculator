@@ -447,6 +447,8 @@ try {
   }
 } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+// 338_8 file updated: its default ตัวคูณ went from 1 to 1.3; move saved inputs still on the old default
+try { if (!localStorage.getItem('mychopper-338-v2')) { if (state['338_8'].Calculadora.B9 === 1) state['338_8'].Calculadora.B9 = DEF['338_8'].Calculadora.B9; localStorage.setItem('mychopper-338-v2', '1'); save(); } } catch (e) {}
 
 const exRound = (x, d) => { const m = 10 ** d; const v = +(Math.abs(x) * m).toPrecision(15); return Math.sign(x) * Math.floor(v + 0.5) / m; };
 const fixed = (x, d) => exRound(x, d).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: false });
