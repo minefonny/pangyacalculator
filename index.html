@@ -537,9 +537,11 @@ function applyPin(box) {
   const b = box.dataset.pick, sh = box.dataset.sheet, p = pick[b] || {};
   const hole = (PIN.pins[p.c] || []).find((h) => h[0] === p.h), q = hole && hole[1][p.p];
   if (!q) return;
-  state[b][sh].B1 = q[0]; state[b][sh].B2 = q[1];
+  state[b][sh].B1 = q[0]; state[b][sh].B2 = q[1]; state[b][sh][GROUND[b]] = 1; // picking a pin resets ground to 100%
   save(); fillInputs(); render(b);
 }
+// ground cell (% พื้น / สภาพพื้น / เอฟเฟคลูก) of each workbook; 1 = 100%
+const GROUND = { '302_8': 'B7', '274_0': 'B7', '320_8': 'B7', '338_8': 'B6' };
 const savePick = () => { try { localStorage.setItem(PKEY, JSON.stringify(pick)); } catch (e) {} };
 document.addEventListener('change', (e) => {
   const box = e.target.closest('[data-pick]'); if (!box) return;
@@ -623,7 +625,7 @@ document.addEventListener('click', (e) => {
   useBook('320_8', state['320_8']);
   const r = b.dataset.pin, d = V(H, 'A' + r), h = V(H, 'B' + r);
   if (typeof d !== 'number' || typeof h !== 'number') return;
-  state['320_8'][H].B1 = d; state['320_8'][H].B2 = h;
+  state['320_8'][H].B1 = d; state['320_8'][H].B2 = h; state['320_8'][H].B7 = 1;
   save(); fillInputs(); render('320_8');
 });
 
