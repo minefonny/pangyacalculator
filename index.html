@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>。สตටΐบටรี่。 calculator</title>
-<meta name="claude:search" content="。สตටΐบටรี่。 calculator เครื่องคำนวณช็อตกอล์ฟ PangYa บนเว็บ แปลงมาจากสูตรในไฟล์ Excel My ChoppeR ใส่ระยะหลุม ความสูง แรงลม องศาลม แล้วดู PB, % แรงตี, Caliper และ Spin ของ Toma, Dunk, Spike, Backspin และ Iron ทันที มีแท็บสูตร 302_8, 274_0, 320_8 (เลือกคอร์สและหลุมเพื่อดูระยะพิน) และ 338_8 ทุกแท็บสูตรเลือกสนามและหลุมแล้วกดพินเพื่อใส่ระยะกับความสูงให้อัตโนมัติ และแท็บตารางลูกศรองศาลม ทุกแท็บมีปุ่มหาองศาลมจากรูป อัปโหลดหรือวางภาพแคปเข็มลมจากเกมแล้วเทียบกับลูกศรในตารางองศาลมให้ แล้วใส่ค่าองศาลมให้อัตโนมัติ ธีมสีแดงเข้มกับตัวเลขสีขาว">
+<meta name="claude:search" content="。สตටΐบටรี่。 calculator เครื่องคำนวณช็อตกอล์ฟ PangYa บนเว็บ แปลงมาจากสูตรในไฟล์ Excel My ChoppeR ใส่ระยะหลุม ความสูง แรงลม องศาลม แล้วดู PB, % แรงตี, Caliper และ Spin ของ Toma, Dunk, Spike, Backspin และ Iron ทันที มีแท็บสูตร 302_8, 274_0, 320_8 (เลือกคอร์สและหลุมเพื่อดูระยะพิน) และ 338_8 ทุกแท็บสูตรเลือกสนามและหลุมแล้วกดพินเพื่อใส่ระยะกับความสูงให้อัตโนมัติ และแท็บตารางลูกศรองศาลม ทุกแท็บสูตรมีปุ่มวัดองศาลมด้วยหน้าปัด วางภาพแคปเข็มลมจากเกม ระบบวางหน้าปัดองศาซ้อนให้จุดตรงหมุดแล้ววัดทิศลูกศร และใส่ค่าองศาลมให้ ธีมสีแดงเข้มกับตัวเลขสีขาว">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Noto+Sans+Sinhala:wght@700&display=swap" rel="stylesheet">
@@ -195,64 +195,65 @@ h2.sec:first-child{margin-top:0}
 <style>
 .windbtn{margin-top:10px;width:100%;min-height:44px;border-radius:10px;border:1px solid var(--flag);background:transparent;color:var(--flag);cursor:pointer;font-weight:600}
 .windbtn:hover{background:#3e0510}
-.windbtn.alt{width:auto;padding:8px 16px;margin:0 0 14px;color:light-dark(var(--turf),var(--flag));border-color:currentColor}
-.windbtn.alt:hover{background:var(--field)}
-#windDlg{width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:16px;padding:0;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0008;overflow:auto;overscroll-behavior:contain}
-#windDlg::backdrop{background:#0009}
-#windDlg .hd{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;background:var(--turf);color:#fff;position:sticky;top:0;z-index:1}
-#windDlg .hd h2{margin:0;font-size:18px}
-#windDlg .x{min-width:44px;min-height:44px;border:0;border-radius:10px;background:transparent;color:#fff;font-size:22px;cursor:pointer}
-#windDlg .bd{padding:16px 18px 18px;display:grid;gap:14px}
 .wdrop{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px;border:2px dashed var(--line);border-radius:12px;background:var(--field)}
 .wdrop.over{border-color:var(--flag)}
 .wdrop label.pickbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--turf);color:#fff;font-weight:600;cursor:pointer}
 .wdrop label.pickbtn:focus-within{outline:3px solid var(--flag);outline-offset:2px}
 .wdrop input{position:absolute;opacity:0;width:1px;height:1px}
 .wdrop span{color:var(--mute);font-size:14px}
-.wstage{position:relative}
-.wstage canvas{display:block;width:100%;height:auto;max-height:min(46vh,420px);object-fit:contain;border-radius:10px;background:#000;touch-action:none;cursor:crosshair}
 .wtip{margin:6px 0 0;font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .wtip button{min-height:36px;padding:4px 12px;border-radius:8px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer;font-size:13px}
-.wres{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:14px;align-items:center}
-@media(max-width:560px){.wres{grid-template-columns:auto auto}.wres .wsum{grid-column:1/-1}.wstage canvas{max-height:30vh}}
-.wres figure{margin:0;text-align:center;font-size:12px;color:var(--mute)}
-.wres canvas{display:block;width:112px;height:112px;border-radius:12px;border:1px solid var(--line);background:#fff}
-.wsum .deg{font-size:44px;font-weight:700;line-height:1.05}
-.wsum .dir{display:flex;align-items:center;gap:8px;margin:4px 0 2px}
-.wsum .dir i{display:inline-block;font-style:normal;font-size:22px;color:light-dark(#1d6fd8,#5fb4ff)}
-.wsum .conf{font-size:13px;color:var(--mute)}
-.walts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.walts>span{font-size:13px;color:var(--mute)}
-.walts button{display:flex;align-items:center;gap:8px;min-height:52px;padding:4px 12px 4px 4px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer;font-weight:600}
-.walts button[aria-pressed=true]{border-color:var(--hot);box-shadow:inset 0 0 0 1px var(--hot)}
-.walts canvas{width:44px;height:44px;border-radius:8px;background:#fff}
 .wapply{min-height:48px;border-radius:12px;border:0;background:var(--turf);color:#fff;font-weight:700;font-size:16px;cursor:pointer;padding:0 18px}
 .wapply:disabled{opacity:.5;cursor:default}
 .wmsg{margin:0;font-size:14px;color:var(--hot)}
 @keyframes flash{from{box-shadow:0 0 0 3px var(--flag)}to{box-shadow:0 0 0 3px transparent}}
 .flash{animation:flash 1.4s ease-out}
 </style>
-<dialog id="windDlg" aria-labelledby="windTitle">
-  <div class="hd"><h2 id="windTitle">หาองศาลมจากรูป</h2><button class="x" type="button" data-wclose aria-label="ปิด">×</button></div>
+<style>
+#dialDlg{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:16px;padding:0;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0008;overflow:auto;overscroll-behavior:contain}
+#dialDlg::backdrop{background:#0009}
+#dialDlg .hd{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;background:var(--turf);color:#fff;position:sticky;top:0;z-index:1}
+#dialDlg .hd h2{margin:0;font-size:18px}
+#dialDlg .x{min-width:44px;min-height:44px;border:0;border-radius:10px;background:transparent;color:#fff;font-size:22px;cursor:pointer}
+#dialDlg .bd{padding:16px 18px 18px;display:grid;gap:14px}
+.dstage{background:#1b1411;border-radius:12px;padding:8px}
+.dstage canvas{display:block;width:min(100%,52vh,480px);aspect-ratio:1;margin:0 auto;touch-action:none;cursor:crosshair;border-radius:8px}
+.dstage canvas.grab{cursor:grabbing}
+.dres{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center}
+.dres .deg{font-size:52px;font-weight:700;line-height:1}
+.dres .ddir{font-weight:600;display:flex;align-items:center;gap:8px}
+.dres .ddir i{display:inline-block;font-style:normal;font-size:22px;color:light-dark(#1d6fd8,#5fb4ff)}
+.dres .dinfo{font-size:13px;color:var(--mute)}
+.dctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+.dctl label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}
+.dctl input[type=number]{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:8px 10px;font-size:16px;width:100%}
+.dctl input[type=range]{width:100%;height:32px;accent-color:var(--turf)}
+.dctl .dchk{flex-direction:row;align-items:center;gap:8px;min-height:44px;color:var(--ink);font-size:14px}
+.dctl .dchk input{width:20px;height:20px;accent-color:var(--turf)}
+</style>
+<dialog id="dialDlg" aria-labelledby="dialTitle">
+  <div class="hd"><h2 id="dialTitle">วัดองศาลมด้วยหน้าปัด</h2><button class="x" type="button" data-dclose aria-label="ปิด">×</button></div>
   <div class="bd">
-    <div class="wdrop" id="wDrop">
-      <label class="pickbtn">เลือกรูป<input type="file" accept="image/*" id="wFile"></label>
-      <span>หรือลากรูปมาวาง / กด Ctrl+V วางภาพแคปหน้าจอ — ใช้ได้ทั้งภาพเต็มจอและภาพที่ตัดเฉพาะเข็มลม</span>
+    <div class="wdrop" id="dDrop">
+      <label class="pickbtn">เลือกรูป<input type="file" accept="image/*" id="dFile"></label>
+      <span>หรือลากรูปมาวาง / กด Ctrl+V วางภาพแคปหน้าจอ — ระบบวางจุดทั้ง 4 ของหน้าปัดให้ตรงกับหมุดของเข็มลม แล้ววัดทิศลูกศรให้</span>
     </div>
-    <div class="wstage" id="wStage" hidden>
-      <canvas id="wCanvas" aria-label="รูปที่อัปโหลด ลากเพื่อตีกรอบรอบเข็มลม"></canvas>
-      <p class="wtip"><span>กรอบสีเหลือง = เข็มลมที่ระบบเจอ · ถ้าเจอผิดที่ ให้ลากตีกรอบรอบเข็มลมเอง</span><button type="button" id="wAuto">หาอัตโนมัติอีกครั้ง</button></p>
-    </div>
-    <p class="wmsg" id="wMsg" hidden></p>
-    <div id="wOut" hidden>
-      <div class="wres">
-        <figure><canvas id="wMine" width="224" height="224"></canvas>รูปของคุณ</figure>
-        <figure><canvas id="wRef" width="224" height="224"></canvas>ในตารางองศาลม</figure>
-        <div class="wsum"><div class="deg num" id="wDeg"></div><div class="dir"><i id="wArrow" aria-hidden="true">↑</i><span id="wDir"></span></div><div class="conf" id="wConf"></div></div>
+    <div id="dWork" hidden>
+      <div class="dstage"><canvas id="dCanvas" tabindex="0" aria-label="ภาพเข็มลมซ้อนหน้าปัดองศา"></canvas></div>
+      <p class="wtip"><span>ลากบนภาพเพื่อหมุนเส้นแดง · ลากกากบาทตรงกลางเพื่อย้ายหน้าปัด · หมุนล้อเมาส์ย่อ/ขยาย · ปุ่ม ← → ปรับทีละ 0.5° (Shift = 0.1°)</span><button type="button" id="dAuto">หาอัตโนมัติอีกครั้ง</button></p>
+      <div class="dres">
+        <div class="deg num" id="dDeg"></div>
+        <div><div class="ddir"><i id="dArrow" aria-hidden="true">↑</i><span id="dDir"></span></div><div class="dinfo" id="dInfo"></div></div>
       </div>
-      <div class="walts" id="wAlts" style="margin-top:12px"></div>
+      <div class="dctl" style="margin-top:12px">
+        <label>องศาจากแนวตั้ง (แก้เองได้)<input type="number" id="dVal" min="0" max="90" step="0.5"></label>
+        <label>ขนาดหน้าปัด<input type="range" id="dSize" min="60" max="160" value="100"></label>
+        <label>ความทึบหน้าปัด<input type="range" id="dOp" min="10" max="100" value="90"></label>
+        <label class="dchk"><input type="checkbox" id="dCenter" checked> แสดงช่องกลางหน้าปัด</label>
+      </div>
     </div>
-    <button type="button" class="wapply" id="wApply" disabled>ใส่ในช่ององศาลม</button>
+    <p class="wmsg" id="dMsg" hidden></p>
+    <button type="button" class="wapply" id="dApply" disabled>ใส่ในช่ององศาลม</button>
   </div>
 </dialog>
 
@@ -273,12 +274,8 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;color:var(--mute);fo
 <script src="book338.js"></script>
 <script src="engine.js"></script>
 <script>
-// ---- wind-angle matcher: compares an uploaded wind dial with the arrows in the Angle table images
+// ---- finds the blue wind arrow in a screenshot (used by the dial tool)
 const WindMatch = (() => {
-  // [image, angle, row, x, y, w, h] — box around each blue arrow in img/angleN.webp
-  const CELLS = [[1,0,0,51,39,82,100],[1,0,1,52,199,80,104],[1,5,0,251,34,67,81],[1,5,1,248,158,72,88],[1,5,2,248,286,73,88],[1,5,3,248,414,70,88],[1,10,0,445,35,62,83],[1,10,1,439,158,68,85],[1,10,2,439,283,70,89],[1,10,3,440,408,68,89],[1,15,0,628,34,69,86],[1,15,1,626,158,68,86],[1,15,2,626,282,71,91],[1,15,3,626,411,71,86],[1,20,0,819,34,72,87],[1,20,1,821,163,66,89],[1,20,2,819,288,71,86],[1,20,3,816,410,73,88],[2,25,0,54,35,73,87],[2,25,1,56,162,67,89],[2,25,2,56,286,75,89],[2,25,3,54,411,72,86],[2,30,0,242,34,75,87],[2,30,1,250,163,67,85],[2,30,2,250,282,74,86],[2,30,3,242,410,73,83],[2,35,0,432,35,77,86],[2,35,1,438,162,72,85],[2,35,2,439,282,79,87],[2,35,3,430,409,77,84],[2,40,0,618,39,78,83],[2,40,1,629,166,70,84],[2,40,2,629,285,77,84],[2,40,3,623,412,74,79],[2,45,0,808,37,80,80],[2,45,1,817,162,79,83],[2,45,2,814,283,82,82],[2,45,3,808,413,79,78],[3,50,0,45,39,83,81],[3,50,1,49,169,85,75],[3,50,2,53,289,81,75],[3,50,3,43,416,80,76],[3,55,0,231,38,88,79],[3,55,1,241,170,85,72],[3,55,2,242,291,84,75],[3,55,3,238,415,80,77],[3,60,0,424,38,88,79],[3,60,1,430,169,88,71],[3,60,2,429,292,83,72],[3,60,3,422,415,84,76],[3,65,0,613,38,88,74],[3,65,1,618,167,90,68],[3,65,2,618,292,91,75],[3,65,3,612,419,84,72],[3,70,0,804,38,89,70],[3,70,1,803,167,91,71],[3,70,2,805,295,90,75],[3,70,3,806,423,83,71],[4,75,0,51,45,89,72],[4,75,1,48,174,92,73],[4,75,2,50,305,89,72],[4,75,3,49,433,89,72],[4,80,0,239,47,90,69],[4,80,1,237,173,90,69],[4,80,2,236,302,88,69],[4,80,3,237,429,91,70],[4,85,0,435,48,91,75],[4,85,1,433,178,90,69],[4,85,2,434,306,90,68],[4,85,3,437,431,89,71],[4,90,0,616,58,101,81],[4,90,1,608,218,102,83]];
-  const G = 40, K = 1.0; // grid size, half-width of the grid in units of sqrt(arrow area)
-
   const isBlue = (r, g, b) => b - r > 60 && b >= g;
   const isDark = (r, g, b) => r + g + b < 330 && !isBlue(r, g, b);
 
@@ -308,46 +305,6 @@ const WindMatch = (() => {
     return out;
   }
 
-  // scale/position-free picture of the arrow: blue coverage on a G×G grid centred on its centroid
-  function feature(c) {
-    let sx = 0, sy = 0;
-    for (const p of c.pts) { sx += p % c.w; sy += (p / c.w) | 0; }
-    const cx = sx / c.area, cy = sy / c.area, s = Math.sqrt(c.area);
-    const cell = (2 * K * s) / G, f = new Float32Array(G * G);
-    for (const p of c.pts) {
-      const gx = Math.floor((p % c.w - cx) / cell + G / 2), gy = Math.floor((((p / c.w) | 0) - cy) / cell + G / 2);
-      if (gx >= 0 && gx < G && gy >= 0 && gy < G) f[gy * G + gx]++;
-    }
-    const n = cell * cell, b = new Float32Array(G * G);
-    for (let i = 0; i < G * G; i++) f[i] = Math.min(1, f[i] / n);
-    for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) { // 3×3 blur so a few px of difference still overlap
-      let t = 0, k = 0;
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X >= 0 && X < G && Y >= 0 && Y < G) { t += f[Y * G + X]; k++; } }
-      b[y * G + x] = t / k;
-    }
-    return { f: b, cx: c.x0 + cx, cy: c.y0 + cy, s };
-  }
-  const sim = (a, b) => { let mn = 0, mx = 0; for (let i = 0; i < a.length; i++) { const p = a[i], q = b[i]; mn += p < q ? p : q; mx += p < q ? q : p; } return mx ? mn / mx : 0; };
-
-  const bearing = (v, r) => v === 0 ? [0, 180][r] : v === 90 ? [90, 270][r] : [v, 360 - v, 180 + v, 180 - v][r];
-
-  let refsP = null;
-  function loadRefs(base = 'img/') {
-    if (refsP) return refsP;
-    const load = (i) => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = `${base}angle${i}.webp`; });
-    refsP = Promise.all([1, 2, 3, 4].map(load)).then((ims) => {
-      const data = ims.map((im) => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); return { im, W: c.width, px: x.getImageData(0, 0, c.width, c.height).data }; });
-      return CELLS.map(([i, v, r, x, y, w, h]) => {
-        const d = data[i - 1], cs = blueComponents(d.px, d.W, x, y, w, h, 300);
-        const c = cs.sort((a, b) => b.area - a.area)[0], ft = feature(c);
-        const side = Math.max(w, h) * 1.75;
-        return { angle: v, row: r, bearing: bearing(v, r), ...ft, img: d.im, crop: [x + w / 2 - side / 2, y + h / 2 - side / 2, side, side] };
-      });
-    });
-    refsP.catch(() => { refsP = null; });
-    return refsP;
-  }
-
   // find the wind dial's arrow in an image (RGBA buffer). sel = optional {x,y,w,h} the user boxed.
   function findArrow(px, W, H, sel) {
     const r = sel ? { x: Math.max(0, Math.round(sel.x)), y: Math.max(0, Math.round(sel.y)), w: Math.round(sel.w), h: Math.round(sel.h) } : { x: 0, y: 0, w: W, h: H };
@@ -371,31 +328,7 @@ const WindMatch = (() => {
     return cs[0];
   }
 
-  async function match(px, W, H, sel) {
-    const refs = await loadRefs();
-    let c = findArrow(px, W, H, sel);
-    if (!c) return null;
-    let ft = feature(c);
-    if (ft.s < 56 && typeof document !== 'undefined') { // small arrow: enlarge it smoothly so its edges are finer
-      const k = 56 / ft.s, m = Math.max(c.bw, c.bh) * 0.3, x0 = Math.max(0, Math.floor(c.bx - m)), y0 = Math.max(0, Math.floor(c.by - m));
-      const w = Math.min(W, Math.ceil(c.bx + c.bw + m)) - x0, h = Math.min(H, Math.ceil(c.by + c.bh + m)) - y0;
-      const src = document.createElement('canvas'); src.width = w; src.height = h;
-      const id = new ImageData(w, h); for (let y = 0; y < h; y++) id.data.set(px.subarray(((y0 + y) * W + x0) * 4, ((y0 + y) * W + x0 + w) * 4), y * w * 4);
-      src.getContext('2d').putImageData(id, 0, 0);
-      const big = document.createElement('canvas'); big.width = Math.round(w * k); big.height = Math.round(h * k);
-      const bx = big.getContext('2d', { willReadFrequently: true }); bx.imageSmoothingQuality = 'high'; bx.drawImage(src, 0, 0, big.width, big.height);
-      const cs = blueComponents(bx.getImageData(0, 0, big.width, big.height).data, big.width, 0, 0, big.width, big.height, 50);
-      if (cs.length) ft = feature(cs.sort((a, b) => b.area - a.area)[0]);
-    }
-    const ranked = refs.map((ref) => ({ ref, score: sim(ft.f, ref.f) })).sort((a, b) => b.score - a.score);
-    // an angle's score = its best cell; list distinct angles
-    const seen = new Set(), top = [];
-    for (const m of ranked) { if (seen.has(m.ref.angle)) continue; seen.add(m.ref.angle); top.push(m); if (top.length === 3) break; }
-    const s = Math.max(c.bw, c.bh) * 1.75;
-    return { arrow: c, box: [c.bx + c.bw / 2 - s / 2, c.by + c.bh / 2 - s / 2, s, s], top, ranked };
-  }
-
-  return { loadRefs, match, findArrow };
+  return { findArrow };
 })();
 </script>
 <script>
@@ -706,91 +639,249 @@ show(location.hash.slice(1));
 fillInputs(); render();
 for (const box of document.querySelectorAll('[data-pick]')) drawPick(box);
 
-// ---- wind angle from a picture: compares the uploaded dial with the arrows in the Angle sheet images
+// ---- wind angle with a protractor dial laid over the screenshot (dots on the dial sit on the 4 rivets of the wind gauge)
 {
-  const dlg = $('#windDlg'), cv = $('#wCanvas'), cx = cv.getContext('2d', { willReadFrequently: true });
-  let downOnBackdrop = false;
-  dlg.addEventListener('pointerdown', (e) => { downOnBackdrop = e.target === dlg; });
-  let src = null, pix = null, sel = null, drag = null, found = null, res = null, chosen = null, target = null;
-  for (const fields of document.querySelectorAll('[data-book] .panel .fields')) fields.insertAdjacentHTML('afterend', '<button type="button" class="windbtn" data-wopen>หาองศาลมจากรูป</button>');
-  $('#view-angle .note').insertAdjacentHTML('afterend', '<button type="button" class="windbtn alt" data-wopen>อัปโหลดรูปเข็มลมเพื่อเทียบกับตาราง</button>');
+  for (const b of document.querySelectorAll('[data-book] .panel .fields')) b.insertAdjacentHTML('afterend', '<button type="button" class="windbtn" data-dopen>วัดองศาลมด้วยหน้าปัด</button>');
+  const el = (id) => document.getElementById(id);
+  const dlg = el('dialDlg'), cv = el('dCanvas'), g = cv.getContext('2d');
+  const DOT = .905, WIN = .776, BAND = .449, HUB = .358; // dial radii as fractions of its outer radius
+  const D = { shot: null, cx: 0, cy: 0, base: 1, R: 1, angle: 0, op: .9, center: true, vz: 1, vx: 0, vy: 0, info: '' };
+  let target = null, drag = null;
+  const msg = (t) => { const m = el('dMsg'); m.textContent = t || ''; m.hidden = !t; };
 
-  const msg = (t) => { const m = $('#wMsg'); m.textContent = t || ''; m.hidden = !t; };
-  const dirText = (b) => {
-    if (b === 0) return 'ลูกศรชี้ขึ้นตรง · ลมส่ง';
-    if (b === 180) return 'ลูกศรชี้ลงตรง · ลมต้าน';
-    if (b === 90) return 'ลูกศรชี้ขวา · ลมขวาง';
-    if (b === 270) return 'ลูกศรชี้ซ้าย · ลมขวาง';
-    return `ลูกศรชี้${b < 90 || b > 270 ? 'ขึ้น' : 'ลง'}เฉียง${b < 180 ? 'ขวา' : 'ซ้าย'} · ${b < 90 || b > 270 ? 'ลมส่ง' : 'ลมต้าน'}`;
-  };
-  const thumb = (c, img, [x, y, w, h]) => { const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(img, x, y, w, h, 0, 0, c.width, c.height); };
+  function circleFit(xs, ys) {
+    let n = xs.length, sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0, sz = 0, sxz = 0, syz = 0;
+    for (let i = 0; i < n; i++) { const x = xs[i], y = ys[i], z = x * x + y * y; sx += x; sy += y; sxx += x * x; syy += y * y; sxy += x * y; sz += z; sxz += x * z; syz += y * z; }
+    const M = [[2 * sxx, 2 * sxy, sx, sxz], [2 * sxy, 2 * syy, sy, syz], [2 * sx, 2 * sy, n, sz]];
+    for (let i = 0; i < 3; i++) {
+      let p = i; for (let j = i + 1; j < 3; j++) if (Math.abs(M[j][i]) > Math.abs(M[p][i])) p = j;
+      [M[i], M[p]] = [M[p], M[i]]; if (Math.abs(M[i][i]) < 1e-9) return null;
+      for (let j = 0; j < 3; j++) if (j !== i) { const f = M[j][i] / M[i][i]; for (let k = i; k < 4; k++) M[j][k] -= f * M[i][k]; }
+    }
+    const a = M[0][3] / M[0][0], b = M[1][3] / M[1][1], c = M[2][3] / M[2][2], r2 = c + a * a + b * b;
+    return r2 > 0 ? { x: a, y: b, r: Math.sqrt(r2) } : null;
+  }
+  // flood-fill labels of a 0/1 mask; calls each(n, sumX, sumY, id) per component
+  function comps(m, w, h, lab, each) {
+    const st = []; let id = 0;
+    for (let s0 = 0; s0 < w * h; s0++) {
+      if (!m[s0] || lab[s0]) continue; id++; let n = 0, sx = 0, sy = 0; st.push(s0); lab[s0] = id;
+      while (st.length) {
+        const q = st.pop(), qx = q % w, qy = (q - qx) / w; n++; sx += qx; sy += qy;
+        if (qx > 0 && m[q - 1] && !lab[q - 1]) { lab[q - 1] = id; st.push(q - 1); }
+        if (qx < w - 1 && m[q + 1] && !lab[q + 1]) { lab[q + 1] = id; st.push(q + 1); }
+        if (qy > 0 && m[q - w] && !lab[q - w]) { lab[q - w] = id; st.push(q - w); }
+        if (qy < h - 1 && m[q + w] && !lab[q + w]) { lab[q + w] = id; st.push(q + w); }
+      }
+      each(n, sx, sy, id);
+    }
+  }
+
+  function detect() {
+    const img = D.shot, W = img.width, Hh = img.height;
+    const fc = document.createElement('canvas'); fc.width = W; fc.height = Hh;
+    const fx = fc.getContext('2d', { willReadFrequently: true }); fx.drawImage(img, 0, 0);
+    // find the arrow first (also works on full-screen captures), then look only around it
+    let rx = 0, ry = 0, w = W, h = Hh;
+    const a0 = WindMatch.findArrow(fx.getImageData(0, 0, W, Hh).data, W, Hh, null);
+    if (a0) {
+      const side = Math.max(a0.bw, a0.bh) * 2.8, mx = a0.bx + a0.bw / 2, my = a0.by + a0.bh / 2;
+      rx = Math.max(0, Math.floor(mx - side / 2)); ry = Math.max(0, Math.floor(my - side / 2));
+      w = Math.min(W, Math.ceil(mx + side / 2)) - rx; h = Math.min(Hh, Math.ceil(my + side / 2)) - ry;
+    }
+    const p = fx.getImageData(rx, ry, w, h).data, mn = Math.min(w, h);
+    // 1) silver ring of the gauge
+    const xs = [], ys = [];
+    for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) {
+      const o = (y * w + i) * 4, r = p[o], gg = p[o + 1], b = p[o + 2];
+      if (r > 175 && gg > 175 && b > 175 && Math.max(r, gg, b) - Math.min(r, gg, b) < 35) { xs.push(i); ys.push(y); }
+    }
+    let ring = xs.length > 30 ? circleFit(xs, ys) : null;
+    for (let it = 0; ring && it < 2; it++) {
+      const X = [], Y = [];
+      for (let i = 0; i < xs.length; i++) if (Math.abs(Math.hypot(xs[i] - ring.x, ys[i] - ring.y) - ring.r) < ring.r * .15) { X.push(xs[i]); Y.push(ys[i]); }
+      if (X.length < 30) { ring = null; break; } ring = circleFit(X, Y);
+    }
+    if (ring && (ring.r < mn * .12 || ring.r > mn * .75 || ring.x < 0 || ring.y < 0 || ring.x > w || ring.y > h)) ring = null;
+    // 2) the four rivets (top/right/bottom/left) — the dial's dots go on them
+    let piv = null;
+    if (ring) {
+      const dm = new Uint8Array(w * h), pick = [null, null, null, null], lo = ring.r * ring.r * .0008, hi = ring.r * ring.r * .012;
+      for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) {
+        const o = (y * w + i) * 4, d = Math.hypot(i - ring.x, y - ring.y);
+        if (p[o] + p[o + 1] + p[o + 2] < 330 && d > ring.r * .85 && d < ring.r * 1.15) dm[y * w + i] = 1;
+      }
+      comps(dm, w, h, new Int32Array(w * h), (n, sx, sy) => {
+        if (n < lo || n > hi) return;
+        const bx = sx / n, by = sy / n, a = ((Math.atan2(bx - ring.x, -(by - ring.y)) * 180 / Math.PI) + 360) % 360, qd = Math.round(a / 90) % 4;
+        if (Math.abs(((a - qd * 90 + 540) % 360) - 180) > 12) return;
+        const e = Math.abs(Math.hypot(bx - ring.x, by - ring.y) - ring.r);
+        if (!pick[qd] || e < pick[qd].e) pick[qd] = { x: bx, y: by, e };
+      });
+      const got = pick.filter(Boolean);
+      if (got.length >= 3) { const f = circleFit(got.map((o) => o.x), got.map((o) => o.y)); if (f && Math.abs(f.r - ring.r) < ring.r * .2) piv = { ...f, n: got.length }; }
+    }
+    const ctr = piv || ring, dotR = piv ? piv.r : ring ? ring.r : 0;
+    // 3) blue arrow: biggest blue blob inside the gauge
+    const m = new Uint8Array(w * h), lab = new Int32Array(w * h);
+    for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) {
+      const o = (y * w + i) * 4, r = p[o], gg = p[o + 1], b = p[o + 2];
+      if (b > 140 && b - r > 70 && b >= gg - 10 && (!ring || Math.hypot(i - ring.x, y - ring.y) < ring.r * .88)) m[y * w + i] = 1;
+    }
+    let best = 0, bestN = 0;
+    comps(m, w, h, lab, (n, sx, sy, id) => { if (n > bestN) { bestN = n; best = id; } });
+    if (bestN < 40) {
+      D.cx = rx + (ctr ? ctr.x : w / 2); D.cy = ry + (ctr ? ctr.y : h / 2); D.base = (dotR || mn * .4) / DOT; D.R = D.base;
+      D.info = 'ไม่เจอลูกศรสีฟ้า — ลากบนภาพเพื่อชี้ทิศเอง'; return false;
+    }
+    let mx = 0, my = 0; const P = [];
+    for (let s = 0; s < w * h; s++) if (lab[s] === best) { const px = s % w, py = (s - px) / w; P.push(px, py); mx += px; my += py; }
+    mx /= bestN; my /= bestN;
+    let cxx = 0, cyy = 0, cxy = 0;
+    for (let i = 0; i < P.length; i += 2) { const dx = P[i] - mx, dy = P[i + 1] - my; cxx += dx * dx; cyy += dy * dy; cxy += dx * dy; }
+    // rough axis from PCA, refined to the line of best mirror symmetry (±20°)
+    const th0 = .5 * Math.atan2(2 * cxy, cxx - cyy); let th = th0, bestS = -1;
+    for (let d = -20; d <= 20; d += .1) {
+      const t = th0 + d * Math.PI / 180, ux = Math.cos(t), uy = Math.sin(t); let hit = 0;
+      for (let i = 0; i < P.length; i += 2) {
+        const dx = P[i] - mx, dy = P[i + 1] - my, pp = dx * ux + dy * uy;
+        const qx = Math.round(mx + 2 * pp * ux - dx), qy = Math.round(my + 2 * pp * uy - dy);
+        if (qx >= 0 && qy >= 0 && qx < w && qy < h && lab[qy * w + qx] === best) hit++;
+      }
+      if (hit > bestS) { bestS = hit; th = t; }
+    }
+    let ax = Math.cos(th), ay = Math.sin(th), pmin = 1e9, pmax = -1e9; const pr = [];
+    for (let i = 0; i < P.length; i += 2) { const v = (P[i] - mx) * ax + (P[i + 1] - my) * ay; pr.push(v); if (v < pmin) pmin = v; if (v > pmax) pmax = v; }
+    const L = pmax - pmin; let nHi = 0, nLo = 0;
+    for (const v of pr) { if (v > pmax - .12 * L) nHi++; if (v < pmin + .12 * L) nLo++; }
+    if (nHi > nLo) { ax = -ax; ay = -ay; } // the tip is the end that tapers
+    D.angle = ((Math.atan2(ax, -ay) * 180 / Math.PI) + 360) % 360;
+    D.cx = rx + (ctr ? ctr.x : mx); D.cy = ry + (ctr ? ctr.y : my);
+    D.base = (dotR || L * .8) / DOT; D.R = D.base;
+    D.info = `หาอัตโนมัติ · ความสมมาตรของลูกศร ${Math.round(bestS / bestN * 100)}%` + (piv ? ` · จุดหน้าปัดวางตรงหมุด ${piv.n} จุด` : ring ? ' · ไม่เจอหมุด ใช้ขอบเข็มลมแทน' : ' · ไม่เจอขอบเข็มลม ใช้กลางลูกศรแทน');
+    return true;
+  }
+
+  function drawDial(R) {
+    const c = g, TAU = Math.PI * 2, ang = (d) => (d - 90) * Math.PI / 180;
+    c.save(); c.translate(D.cx, D.cy); c.globalAlpha = D.op;
+    const ann = (r1, r2, fill) => { c.beginPath(); c.arc(0, 0, r2, 0, TAU); c.arc(0, 0, r1, 0, TAU, true); c.fillStyle = fill; c.fill(); };
+    const circ = (r, lw, col) => { c.beginPath(); c.arc(0, 0, r, 0, TAU); c.lineWidth = lw; c.strokeStyle = col; c.stroke(); };
+    ann(BAND * R, WIN * R, 'rgba(6,48,28,.32)');
+    const gr = c.createRadialGradient(0, 0, WIN * R, 0, 0, R);
+    gr.addColorStop(0, '#9da3a8'); gr.addColorStop(.1, '#e6e8ea'); gr.addColorStop(.22, '#fbfbfb'); gr.addColorStop(.88, '#fff'); gr.addColorStop(1, '#d3d6d9');
+    c.beginPath(); c.arc(0, 0, R, 0, TAU); c.arc(0, 0, WIN * R, 0, TAU, true);
+    for (let d = 0; d < 360; d += 90) { const a = ang(d), x = Math.cos(a) * DOT * R, y = Math.sin(a) * DOT * R; c.moveTo(x + .042 * R, y); c.arc(x, y, .042 * R, 0, TAU, true); }
+    c.fillStyle = gr; c.fill('evenodd'); // holes at the dots so the gauge's rivets show through
+    for (let d = 0; d < 360; d += 10) {
+      const card = d % 90 === 0, major = !card && d % 30 === 0, a = ang(d), ca = Math.cos(a), sa = Math.sin(a), r1 = card ? DOT * R : major ? .995 * R : WIN * R;
+      c.beginPath(); c.moveTo(ca * BAND * R, sa * BAND * R); c.lineTo(ca * r1, sa * r1);
+      c.lineWidth = (card || major ? .0075 : .0055) * R; c.strokeStyle = '#1d2622'; c.stroke();
+    }
+    circ(WIN * R, .007 * R, '#2a3330'); circ(BAND * R, .006 * R, '#2a3330'); circ(R, .022 * R, '#111');
+    for (let d = 0; d < 360; d += 90) {
+      const a = ang(d), x = Math.cos(a) * DOT * R, y = Math.sin(a) * DOT * R;
+      c.beginPath(); c.arc(x, y, .042 * R, 0, TAU); c.lineWidth = .012 * R; c.strokeStyle = '#4a5055'; c.stroke();
+    }
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    const txt = (t, d, r, size, wt, halo) => {
+      const a = ang(d), x = Math.cos(a) * r, y = Math.sin(a) * r;
+      c.font = `${wt} ${size * R}px "IBM Plex Sans Thai",Arial,sans-serif`;
+      if (halo) { c.lineWidth = .03 * R; c.strokeStyle = '#fff'; c.strokeText(t, x, y); }
+      c.fillStyle = '#111'; c.fillText(t, x, y);
+    };
+    for (let d = 10; d < 360; d += 10) {
+      if (d % 90 === 0) continue;
+      const q = d % 180, v = q <= 90 ? q : 180 - q;
+      if (v % 30 === 0) txt(String(v), d, 1.05 * R, .085, 500, true); else txt(String(v), d, .885 * R, .08, 400, false);
+    }
+    for (let d = 0; d < 360; d += 90) txt(d % 180 === 0 ? '0' : '90', d, R, .115, 700, true);
+    if (D.center) {
+      const mg = c.createRadialGradient(-.1 * R, -.1 * R, HUB * R * .6, 0, 0, BAND * R);
+      mg.addColorStop(0, '#f4f5f6'); mg.addColorStop(.6, '#b9bec2'); mg.addColorStop(1, '#7d8489');
+      ann(HUB * R, BAND * R, mg); circ(BAND * R, .008 * R, '#38424a'); circ(HUB * R, .01 * R, '#222a30');
+      c.beginPath(); c.arc(0, 0, HUB * R, 0, TAU); c.fillStyle = '#1d4560'; c.fill();
+      c.lineWidth = .006 * R; c.strokeStyle = '#123247';
+      for (let d = 0; d < 360; d += 6) { const a = ang(d); c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(a) * HUB * R, Math.sin(a) * HUB * R); c.stroke(); }
+      for (const d of [0, 60, 90, 120, 180, 240, 270, 300]) { const a = ang(d), r = (HUB + BAND) / 2 * R; c.beginPath(); c.arc(Math.cos(a) * r, Math.sin(a) * r, .014 * R, 0, TAU); c.fillStyle = '#6b7378'; c.fill(); }
+    }
+    c.restore();
+  }
 
   function draw() {
-    if (!src) return;
-    cx.drawImage(src, 0, 0);
-    const lw = Math.max(2, cv.width / 300);
-    const box = (b, col, dash) => { cx.save(); cx.lineWidth = lw; cx.strokeStyle = col; cx.setLineDash(dash ? [lw * 3, lw * 2] : []); cx.strokeRect(b[0], b[1], b[2], b[3]); cx.restore(); };
-    if (sel) box([sel.x, sel.y, sel.w, sel.h], '#fff', 1);
-    if (found) box(found, '#ffd23f');
+    const dpr = devicePixelRatio || 1;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#1b1411'; g.fillRect(0, 0, cv.width, cv.height);
+    if (!D.shot) return;
+    g.setTransform(dpr * D.vz, 0, 0, dpr * D.vz, dpr * D.vx, dpr * D.vy);
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(D.shot, 0, 0);
+    drawDial(D.R);
+    const k = 1 / D.vz, t = D.angle * Math.PI / 180, sx = Math.sin(t), sy = -Math.cos(t), R = D.R;
+    const r0 = (D.center ? HUB * .6 : .08) * R, r1 = 1.13 * R;
+    g.lineCap = 'round'; g.strokeStyle = '#000a'; g.lineWidth = 5 * k;
+    g.beginPath(); g.moveTo(D.cx + sx * r0, D.cy + sy * r0); g.lineTo(D.cx + sx * r1, D.cy + sy * r1); g.stroke();
+    g.strokeStyle = '#ff3b4a'; g.lineWidth = 2.2 * k; g.stroke();
+    const up = (D.angle > 90 && D.angle < 270) ? 180 : 0;
+    g.strokeStyle = '#ff3b4acc'; g.lineWidth = 3 * k; g.beginPath();
+    g.arc(D.cx, D.cy, 1.1 * R, (up - 90) * Math.PI / 180, (D.angle - 90) * Math.PI / 180, (((D.angle - up + 540) % 360) - 180) < 0); g.stroke();
+    const c9 = 9 * k; g.strokeStyle = '#fff'; g.lineWidth = 1.6 * k;
+    g.beginPath(); g.moveTo(D.cx - c9, D.cy); g.lineTo(D.cx + c9, D.cy); g.moveTo(D.cx, D.cy - c9); g.lineTo(D.cx, D.cy + c9); g.stroke();
+    g.beginPath(); g.arc(D.cx, D.cy, c9 * .7, 0, 7); g.stroke();
   }
-  function showChoice(m) {
-    chosen = m; const r = m.ref;
-    thumb($('#wRef'), r.img, r.crop);
-    $('#wDeg').textContent = r.angle + '°';
-    $('#wArrow').style.transform = `rotate(${r.bearing}deg)`;
-    $('#wDir').textContent = dirText(r.bearing);
-    for (const b of document.querySelectorAll('#wAlts button')) b.setAttribute('aria-pressed', +b.dataset.i === res.top.indexOf(m));
-    const ap = $('#wApply');
-    if (target) setAngle(r.angle);
-    ap.disabled = !target; ap.textContent = target ? `ใส่ ${r.angle}° ในช่อง องศาลม (แท็บ ${target}) แล้ว · ปิด` : 'เปิดจากแท็บสูตรเพื่อใส่ค่าลงช่ององศาลม';
+  function size() {
+    const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+    if (!r.width) return;
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); fit();
   }
-  // the matched angle goes straight into องศาลม of the tab the dialog was opened from
-  function setAngle(v) {
-    const sh = target === '320_8' ? H : CA;
-    if (state[target][sh].B4 === v) return;
-    state[target][sh].B4 = v;
-    save(); fillInputs(); render(target);
+  function fit() { const Wc = cv.clientWidth || 400; D.vz = (Wc / 2 - 6) / (D.R * 1.2); D.vx = Wc / 2 - D.cx * D.vz; D.vy = Wc / 2 - D.cy * D.vz; draw(); }
+  new ResizeObserver(size).observe(cv);
+
+  const fromV = (a) => { const q = Math.min(3, Math.floor(a / 90)); return [a, 180 - a, a - 180, 360 - a][q]; };
+  const deg = () => { let a = ((D.angle % 360) + 360) % 360; if (a >= 359.95) a = 0; return a; };
+  function report() {
+    const a = deg(), v = fromV(a), n = Math.round(v), f1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
+    el('dDeg').textContent = n + '°';
+    el('dArrow').style.transform = `rotate(${a}deg)`;
+    const head = a < 90 || a > 270 ? 'ลมส่ง' : a > 90 && a < 270 ? 'ลมต้าน' : 'ลมขวาง';
+    const side = a === 0 ? 'ลูกศรชี้ขึ้นตรง' : a === 180 ? 'ลูกศรชี้ลงตรง' : a === 90 ? 'ลูกศรชี้ขวา' : a === 270 ? 'ลูกศรชี้ซ้าย' : `ลูกศรชี้${a < 90 || a > 270 ? 'ขึ้น' : 'ลง'}เฉียง${a < 180 ? 'ขวา' : 'ซ้าย'}`;
+    el('dDir').textContent = `${side} · ${head}`;
+    let lo = Math.min(80, Math.floor(v / 10) * 10);
+    el('dInfo').textContent = `วัดได้ ${f1(v)}° จากแนวตั้ง (ระหว่างเส้น ${lo} กับ ${lo + 10}) · ${D.info}`;
+    if (document.activeElement !== el('dVal')) el('dVal').value = f1(v);
+    const ap = el('dApply');
+    ap.disabled = !target || !D.shot;
+    ap.textContent = target ? `ใส่ ${n}° ในช่อง องศาลม (แท็บ ${target}) แล้วปิด` : 'เปิดจากแท็บสูตรเพื่อใส่ค่าลงช่ององศาลม';
+    draw();
   }
-  async function analyse() {
-    if (!pix) return;
-    msg(''); $('#wOut').hidden = true; $('#wApply').disabled = true; found = null;
-    try { res = await WindMatch.match(pix, cv.width, cv.height, sel); }
-    catch (e) { res = null; msg('โหลดรูปตารางองศาลมไม่สำเร็จ ลองใหม่อีกครั้ง'); draw(); return; }
-    if (!res) { msg(sel ? 'ไม่เจอลูกศรสีฟ้าในกรอบที่เลือก ลองตีกรอบให้ครอบเข็มลมทั้งวง' : 'ไม่เจอลูกศรสีฟ้าในรูป ลองตีกรอบรอบเข็มลม หรือใช้รูปที่ชัดกว่านี้'); draw(); return; }
-    found = res.box; draw();
-    thumb($('#wMine'), src, res.box);
-    const t = res.top, gap = t[0].score - t[1].score;
-    $('#wConf').textContent = `ตรงกัน ${Math.round(t[0].score * 100)}%` + (gap < 0.01 ? ` · ใกล้เคียง ${t[1].ref.angle}° มาก ลองเทียบรูปด้านล่าง` : '');
-    $('#wAlts').innerHTML = '<span>ตัวเลือกที่ใกล้เคียง:</span>' + t.map((m, i) => `<button type="button" data-i="${i}" aria-pressed="false"><canvas width="88" height="88"></canvas>${m.ref.angle}° <small style="font-weight:400;color:var(--mute)">${Math.round(m.score * 100)}%</small></button>`).join('');
-    t.forEach((m, i) => thumb($(`#wAlts button[data-i="${i}"] canvas`), m.ref.img, m.ref.crop));
-    $('#wOut').hidden = false;
-    showChoice(t[0]);
-    $('#wOut').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }
+
   function loadFile(f) {
     if (!f || !/^image\//.test(f.type)) { msg('กรุณาเลือกไฟล์รูปภาพ'); return; }
     const url = URL.createObjectURL(f), im = new Image();
     im.onload = () => {
       const k = Math.min(1, 2000 / Math.max(im.naturalWidth, im.naturalHeight));
-      cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k);
-      cx.drawImage(im, 0, 0, cv.width, cv.height);
-      pix = cx.getImageData(0, 0, cv.width, cv.height).data;
-      src = document.createElement('canvas'); src.width = cv.width; src.height = cv.height; src.getContext('2d').drawImage(cv, 0, 0);
-      URL.revokeObjectURL(url); sel = null; $('#wStage').hidden = false; analyse();
+      const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      D.shot = c; msg(''); el('dWork').hidden = false; run();
     };
     im.onerror = () => { URL.revokeObjectURL(url); msg('เปิดไฟล์รูปนี้ไม่ได้'); };
     im.src = url;
   }
+  function run() {
+    if (!D.shot) return;
+    if (!detect()) msg('ไม่เจอลูกศรสีฟ้าในรูป ลากบนภาพเพื่อชี้ทิศลูกศรเอง');
+    el('dSize').value = 100; size(); report();
+  }
 
   document.addEventListener('click', (e) => {
-    const o = e.target.closest('[data-wopen]');
-    if (o) { const bk = o.closest('[data-book]'); target = bk ? bk.dataset.book : null; WindMatch.loadRefs().catch(() => {}); res = chosen = null; found = null; src = pix = sel = null; $('#wOut').hidden = true; $('#wStage').hidden = true; msg(''); $('#wApply').disabled = true; $('#wApply').textContent = target ? `องศาที่ได้จะใส่ในช่อง องศาลม (แท็บ ${target}) ให้อัตโนมัติ` : 'เปิดจากแท็บสูตรเพื่อใส่ค่าลงช่ององศาลม'; dlg.showModal(); return; }
-    if (e.target.closest('[data-wclose]') || (e.target === dlg && downOnBackdrop)) { dlg.close(); return; }
-    const a = e.target.closest('#wAlts button'); if (a && res) showChoice(res.top[+a.dataset.i]);
+    const o = e.target.closest('[data-dopen]');
+    if (o) { const bk = o.closest('[data-book]'); target = bk ? bk.dataset.book : null; D.shot = null; el('dWork').hidden = true; msg(''); report(); dlg.showModal(); return; }
+    if (e.target.closest('[data-dclose]')) dlg.close();
   });
-  $('#wFile').addEventListener('change', (e) => { loadFile(e.target.files[0]); e.target.value = ''; });
-  $('#wAuto').addEventListener('click', () => { sel = null; analyse(); });
-  const drop = $('#wDrop');
+  let downOnBackdrop = false;
+  dlg.addEventListener('pointerdown', (e) => { downOnBackdrop = e.target === dlg; });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg && downOnBackdrop) dlg.close(); });
+  el('dFile').addEventListener('change', (e) => { loadFile(e.target.files[0]); e.target.value = ''; });
+  const drop = el('dDrop');
   drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
   drop.addEventListener('dragleave', () => drop.classList.remove('over'));
   dlg.addEventListener('dragover', (e) => e.preventDefault());
@@ -800,23 +891,43 @@ for (const box of document.querySelectorAll('[data-pick]')) drawPick(box);
     const it = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/'));
     if (it) { e.preventDefault(); loadFile(it.getAsFile()); }
   });
+  el('dAuto').addEventListener('click', () => { msg(''); run(); });
 
-  const toImg = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
-  cv.addEventListener('pointerdown', (e) => { if (!src) return; cv.setPointerCapture(e.pointerId); drag = toImg(e); });
-  cv.addEventListener('pointermove', (e) => {
-    if (!drag) return; const [x, y] = toImg(e);
-    sel = { x: Math.min(x, drag[0]), y: Math.min(y, drag[1]), w: Math.abs(x - drag[0]), h: Math.abs(y - drag[1]) }; found = null; draw();
+  const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const world = (q) => ({ x: (q.x - D.vx) / D.vz, y: (q.y - D.vy) / D.vz });
+  const manual = () => { if (!/^ปรับเอง/.test(D.info)) D.info = 'ปรับเอง · กด “หาอัตโนมัติอีกครั้ง” เพื่อกลับไปใช้ค่าที่ระบบหา'; };
+  function setAng(w) { const dx = w.x - D.cx, dy = w.y - D.cy; if (Math.hypot(dx, dy) < 1e-6) return; D.angle = ((Math.atan2(dx, -dy) * 180 / Math.PI) + 360) % 360; manual(); report(); }
+  cv.addEventListener('pointerdown', (e) => {
+    if (!D.shot) return; cv.setPointerCapture(e.pointerId); const q = pos(e), w = world(q);
+    if (Math.hypot(q.x - (D.cx * D.vz + D.vx), q.y - (D.cy * D.vz + D.vy)) < 16) { drag = { c: 1, ox: w.x - D.cx, oy: w.y - D.cy }; cv.classList.add('grab'); }
+    else { drag = { c: 0 }; setAng(w); }
   });
-  cv.addEventListener('pointerup', () => {
-    if (!drag) return; drag = null;
-    if (!sel || sel.w < 8 || sel.h < 8) sel = null; // a click, not a box
-    analyse();
+  cv.addEventListener('pointermove', (e) => { if (!drag) return; const w = world(pos(e)); if (drag.c) { D.cx = w.x - drag.ox; D.cy = w.y - drag.oy; draw(); } else setAng(w); });
+  const end = () => { drag = null; cv.classList.remove('grab'); };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  cv.addEventListener('wheel', (e) => {
+    if (!D.shot) return; e.preventDefault();
+    D.R = Math.max(D.base * .6, Math.min(D.base * 1.6, D.R * Math.exp(-e.deltaY * .0012)));
+    el('dSize').value = Math.round(D.R / D.base * 100); draw();
+  }, { passive: false });
+  cv.addEventListener('keydown', (e) => {
+    const st = e.shiftKey ? .1 : .5;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') D.angle = (D.angle + st) % 360;
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') D.angle = (D.angle - st + 360) % 360;
+    else return;
+    e.preventDefault(); manual(); report();
   });
-
-  $('#wApply').addEventListener('click', () => {
-    if (!target || !chosen) return;
-    const sh = target === '320_8' ? H : CA;
-    setAngle(chosen.ref.angle); dlg.close();
+  el('dVal').addEventListener('change', (e) => {
+    const v = Math.max(0, Math.min(90, parseFloat(e.target.value))); if (isNaN(v)) return;
+    const q = Math.min(3, Math.floor(deg() / 90)); D.angle = ([v, 180 - v, 180 + v, 360 - v][q] + 360) % 360; manual(); report();
+  });
+  el('dSize').addEventListener('input', (e) => { D.R = D.base * e.target.value / 100; draw(); });
+  el('dOp').addEventListener('input', (e) => { D.op = e.target.value / 100; draw(); });
+  el('dCenter').addEventListener('change', (e) => { D.center = e.target.checked; draw(); });
+  el('dApply').addEventListener('click', () => {
+    if (!target || !D.shot) return;
+    const sh = target === '320_8' ? H : CA, v = Math.round(fromV(deg()));
+    state[target][sh].B4 = v; save(); fillInputs(); render(target); dlg.close();
     const inp = document.querySelector(`[data-book="${target}"] [data-in="${sh}!B4"]`);
     if (inp) { inp.classList.remove('flash'); void inp.offsetWidth; inp.classList.add('flash'); }
   });
