@@ -2150,9 +2150,12 @@ function calcBs(s, back) {
 // Toma, Spike, Cobra ต้องเปิด PS เสมอ จึงคิดอย่างน้อย 1 PS · Lolo คือความยาวหลอดที่เพิ่มตอนใช้ PS คิดในสูตร SuperSS โดยตรง
 // ตรวจกับการตีจริง Toma 1W 1PS หลอด 320y (Lolo 10): ตก 277.0y ตีจริง 290.4 สูตร 290.6 · ตก 274.0y ตีจริง 288.8 สูตร 288.9
 const PS_ADD = 1; // ผู้ใช้ขอ: บวก Caliper 1y เฉพาะ Toma, Spike, Cobra (Dunk ไม่บวก)
+// Spike: ลูกเอียงในเกมมีผลราวหนึ่งในสามของสูตร SuperSS · วัดจากช็อตจริง 1W 1PS 263.03y ลม 4m 78° ต้าน เอียง 4.54 ตี 251.2 เล็ง 2.61° (12.0y) ตกห่างพินด้านข้าง 2.6y ฝั่งที่เล็ง = เบี่ยงจริง 9.4y สูตรเดิม 12.0y
+// (Toma ไม่ต้องปรับ: ลม 6m เอียงสวน 3.9 เบี่ยงจริงราว 4.8y สูตร 5.1y)
+const SPIKE_SLOPE = .33;
 function calc(s, [, club, shot, ps, sp], back) {
   if (shot === 'bs') return calcBs(s, back);
-  const r = E.solve({ power: s.power, ring: s.ring, card: s.card, mascot: s.mascot, cardPs: s.cardPs, club, shot, ps: psOf(shot, ps), distance: s.dist, height: s.height, wind: s.wind, degree: back ? 180 - s.deg : s.deg, ground: s.ground, spin: sp === null ? s.spin : sp, curve: s.curve, slope: s.slope });
+  const r = E.solve({ power: s.power, ring: s.ring, card: s.card, mascot: s.mascot, cardPs: s.cardPs, club, shot, ps: psOf(shot, ps), distance: s.dist, height: s.height, wind: s.wind, degree: back ? 180 - s.deg : s.deg, ground: s.ground, spin: sp === null ? s.spin : sp, curve: s.curve, slope: shot === 2 ? s.slope * SPIKE_SLOPE : s.slope });
   if (needPs(shot) && r.ok && r.reach) { r.caliper = Math.max(r.caliper, Math.min(r.range, r.caliper + PS_ADD)); r.percent = r.caliper / r.range * 100; } // ไม่เกินปลายหลอด
   return r;
 }
