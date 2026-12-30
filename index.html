@@ -1602,17 +1602,22 @@ const WindRing = (() => {
     const area = Math.PI * R * R; if (best.length < area * .08 || best.length > area * .75) return null;
     const on = new Uint8Array(N * N); let mx = 0, my = 0;
     for (const u of best) { on[u] = 1; mx += u % N; my += Math.floor(u / N); } mx /= best.length; my /= best.length;
-    let top = -1, ang = 0;
-    for (let a = 0; a < 180; a += .5) {
+    // หาแกนสมมาตร: กวาดหยาบด้วยจุดบางส่วนก่อน แล้วละเอียดทีละครึ่งองศารอบมุมที่ดีที่สุด (รวมแกนตั้งฉาก)
+    const few = best.filter((_, i) => i % 3 === 0), fold = (a, P) => {
       const ux = Math.sin(a * Math.PI / 180), uy = -Math.cos(a * Math.PI / 180); let hit = 0;
-      for (const u of best) { const px = u % N - mx, py = Math.floor(u / N) - my, t = px * ux + py * uy, qx = Math.round(mx + 2 * t * ux - px), qy = Math.round(my + 2 * t * uy - py); if (qx >= 0 && qy >= 0 && qx < N && qy < N && on[qy * N + qx]) hit++; }
-      if (hit > top) { top = hit; ang = a; }
-    }
+      for (const u of P) { const px = u % N - mx, py = Math.floor(u / N) - my, t = px * ux + py * uy, qx = Math.round(mx + 2 * t * ux - px), qy = Math.round(my + 2 * t * uy - py); if (qx >= 0 && qy >= 0 && qx < N && qy < N && on[qy * N + qx]) hit++; }
+      return hit;
+    };
+    const rough = []; for (let a = 0; a < 180; a += 3) rough.push([fold(a, few), a]); rough.sort((p, q) => q[0] - p[0]);
+    const try2 = [rough[0][1]]; for (const [, a] of rough) if (try2.length < 3 && try2.every((b) => Math.abs((a - b + 270) % 180 - 90) > 6)) try2.push(a);
+    let top = -1, ang = 0; const done = new Set();
+    for (const c0 of try2) for (let k = -8; k <= 8; k++) { const a = (c0 + k * .5 + 180) % 180; if (done.has(a)) continue; done.add(a); const hit = fold(a, best); if (hit > top || hit === top && a < ang) { top = hit; ang = a; } }
     const sym = top / best.length; if (sym < .86) return null;
     const vx = Math.sin(ang * Math.PI / 180), vy = -Math.cos(ang * Math.PI / 180), pr = best.map((u) => (u % N - mx) * vx + (Math.floor(u / N) - my) * vy);
     let lo = 1e9, hi = -1e9; for (const v of pr) { if (v < lo) lo = v; if (v > hi) hi = v; }
     const e = (hi - lo) * .12; let nh = 0, nl = 0; for (const v of pr) { if (v > hi - e) nh++; if (v < lo + e) nl++; }
-    return { a: nh < nl ? ang : (ang + 180) % 360, sym }; // ปลายที่แคบคือหัวลูกศร
+    let wl = 1e9, wh = -1e9; for (const u of best) { const v = (u % N - mx) * -vy + (Math.floor(u / N) - my) * vx; if (v < wl) wl = v; if (v > wh) wh = v; }
+    return { a: nh < nl ? ang : (ang + 180) % 360, sym, wide: (wh - wl) / (hi - lo) }; // ปลายที่แคบคือหัวลูกศร · wide = ความกว้างลูกศรเทียบความยาว (กางเต็มที่ค่าสูงสุด)
   }
   function find(img) {
     const k = Math.min(1, 480 / Math.max(img.width, img.height)), w = Math.round(img.width * k), h = Math.round(img.height * k), c = canvas(w, h), x = c.getContext('2d', { willReadFrequently: true });
@@ -1631,7 +1636,8 @@ const WindRing = (() => {
       let b = { ...p, s: -1 }; const q = p.r / 14, st = Math.max(.35, q / 3);
       for (let r = p.r * .93; r <= p.r * 1.07; r += st) for (let cy = p.y - q * 1.5; cy <= p.y + q * 1.5; cy += st) for (let cx = p.x - q * 1.5; cx <= p.x + q * 1.5; cx += st) { const s = score(cx, cy, r, 1); if (s > b.s) b = { s, x: cx, y: cy, r }; }
       if (b.s < .5) continue;
-      const X = (b.x + .5) / k, Y = (b.y + .5) / k, R = b.r / k, a = angle(img, X, Y, R);
+      const X = (b.x + .5) / k, Y = (b.y + .5) / k, R = b.r / k; if (R < img.width * .16 && X < 5 * R) continue; // ภาพเต็มจอ วงลมอยู่ฝั่งขวา ที่ชิดซ้ายคือวงเลขไม้
+      const a = angle(img, X, Y, R);
       if (a && (!out || b.s + a.sym > out.v)) out = { v: b.s + a.sym, x: X, y: Y, r: R, a: a.a, sym: a.sym };
     }
     return out;
@@ -1655,8 +1661,13 @@ const ScreenRead = (() => {
   const isGreen = (r, g, b) => g > 140 && b > g * .5 && b - r > g * .08 && g - r > g * .3 && g - b > g * .17;
 
   // ป้ายระยะ: ตัวแดงขอบขาว (เส้นเล็งสีเดียวกันไม่มีขอบขาว)
-  function distBox(img, R) {
-    const a = grab(img, 0, 0, img.width, img.height), { w, h, d } = a, cell = Math.max(3, Math.round(R / 20)), W = Math.ceil(w / cell), H = Math.ceil(h / cell), m = new Uint8Array(W * H), gap = Math.max(3, Math.round(R / 22));
+  function distBox(img, R, near) {
+    // near = ป้ายรอบก่อน: ดูแถวนั้นก่อน ไม่เจอค่อยหาทั้งจอ
+    if (near) { const m = near.h * 1.5, v = distIn(img, R, grab(img, near.x - m, near.y - m, near.w + 2 * m, near.h + 2 * m)); if (v) return v; }
+    return distIn(img, R, grab(img, 0, 0, img.width, img.height));
+  }
+  function distIn(img, R, a) {
+    if (!a) return null; const { w, h, d } = a, cell = Math.max(3, Math.round(R / 20)), W = Math.ceil(w / cell), H = Math.ceil(h / cell), m = new Uint8Array(W * H), gap = Math.max(3, Math.round(R / 22));
     for (let y = 0; y < h; y++) for (let x = gap; x < w - gap; x++) {
       const i = (y * w + x) * 4; if (!isRed(d[i], d[i + 1], d[i + 2])) continue;
       for (const s of [-1, 1]) { let ok = 0; for (let k = 1; k <= gap; k++) { const j = i + s * k * 4; if (d[j] > 225 && d[j + 1] > 215 && d[j + 2] > 215) { ok = 1; break; } } if (ok) { m[Math.floor(y / cell) * W + Math.floor(x / cell)] = 1; break; } }
@@ -1666,7 +1677,7 @@ const ScreenRead = (() => {
       if (!m[s] || seen[s]) continue; const q = [s]; seen[s] = 1; let x0 = W, x1 = 0, y0 = H, y1 = 0, n = 0;
       while (q.length) { const u = q.pop(), ux = u % W, uy = Math.floor(u / W); n++; x0 = Math.min(x0, ux); x1 = Math.max(x1, ux); y0 = Math.min(y0, uy); y1 = Math.max(y1, uy); for (let dy = -1; dy <= 1; dy++) for (let dx = -3; dx <= 3; dx++) { const vx = ux + dx, vy = uy + dy, v = vy * W + vx; if (vx >= 0 && vx < W && vy >= 0 && vy < H && m[v] && !seen[v]) { seen[v] = 1; q.push(v); } } }
       const bw = (x1 - x0 + 1) * cell, bh = (y1 - y0 + 1) * cell;
-      if (bw > bh * 2.2 && bw < bh * 9 && bw > R * .5 && bw < R * 3) list.push({ n, x: x0 * cell, y: y0 * cell, w: bw, h: bh });
+      if (bw > bh * 2.2 && bw < bh * 9 && bw > R * .5 && bw < R * 3) list.push({ n, x: a.x + x0 * cell, y: a.y + y0 * cell, w: bw, h: bh });
     }
     // ป้ายจริงต้องมีเลขสีแดงเรียงระดับเดียวกัน 3-5 ตัว (ป้าย OB เป็นตัวขาวขอบแดง และลาวาไม่มีตัวเลข)
     for (const b of list.sort((p, q) => q.n - p.n).slice(0, 12)) { const z = distZone(img, b), q = z && glyphs(z, isRed); if (q && q.length <= 5) return b; }
@@ -1680,11 +1691,12 @@ const ScreenRead = (() => {
   function findBall(img, ring) {
     const R = ring.r, a = grab(img, 0, ring.y - 1.6 * R, ring.x - 3 * R, 3.2 * R); if (!a) return null;
     const { w, h, d } = a, D = Array.from({ length: 40 }, (_, i) => [Math.cos(i * Math.PI / 20), Math.sin(i * Math.PI / 20)]);
-    const at = (x, y, f) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= w || y >= h) return 0; const i = (y * w + x) * 4; return f(d[i], d[i + 1], d[i + 2]) ? 1 : 0; };
-    const dark = rim, pale = (r, g, b) => Math.min(r, g, b) > 150 && Math.max(r, g, b) - Math.min(r, g, b) < 25 || Math.min(r, g, b) > 135 && g - r > 25 && g - r < 65 && g - b > 25 && g - b < 70;
+    const at = (x, y, f) => { x = Math.floor(x + .5); y = Math.floor(y + .5); return x < 0 || y < 0 || x >= w || y >= h ? 0 : f[y * w + x]; };
+    const isPale = (r, g, b) => Math.min(r, g, b) > 150 && Math.max(r, g, b) - Math.min(r, g, b) < 25 || Math.min(r, g, b) > 135 && g - r > 25 && g - r < 65 && g - b > 25 && g - b < 70;
+    const dark = new Uint8Array(w * h), pale = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) { const R = d[i * 4], G = d[i * 4 + 1], B = d[i * 4 + 2]; dark[i] = rim(R, G, B) ? 1 : 0; pale[i] = isPale(R, G, B) ? 1 : 0; }
     const sc = (x, y, r) => { let s = 0, t = 0; for (const [c, q] of D) { s += at(x + c * r, y + q * r, dark); t += at(x + c * r * 1.17, y + q * r * 1.17, pale); } return s / 40 + t / 80; };
     let b = { s: 0 }; const st = Math.max(1, R / 40);
-    for (let r = R * .64; r <= R * .82; r += st) for (let y = h * .25; y < h * .75; y += st) for (let x = r; x < w - r; x += st) { let q = 0; for (let i = 0; i < 40; i += 5) q += at(x + D[i][0] * r, y + D[i][1] * r, dark); if (q < 5) continue; const s = sc(x, y, r); if (s > b.s) b = { s, x, y, r }; }
+    for (let r = R * .64; r <= R * .82; r += st) for (let y = h * .25; y < h * .75; y += st) for (let x = r; x < w - r; x += st) { let q = 0; for (let i = 0; i < 40 && q + 8 - i / 5 >= 5; i += 5) q += at(x + D[i][0] * r, y + D[i][1] * r, dark); if (q < 5) continue; const s = sc(x, y, r); if (s > b.s) b = { s, x, y, r }; }
     if (window.pxLog) window.pxLog.push(['ball', b.s]); return b.s > .95 ? { x: b.x + a.x, y: b.y + a.y, r: b.r, s: b.s } : null;
   }
 
@@ -1747,7 +1759,7 @@ const ScreenRead = (() => {
     const make = async () => { const w = await Tesseract.createWorker('eng'); await w.setParameters({ tessedit_pageseg_mode: '7' }); give(w); };
     return boot || (boot = new Promise((ok, no) => {
       if (window.Tesseract) return ok(); const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('net')); }; document.head.appendChild(s);
-    }).then(make).then(() => { for (let i = 1; i < Math.min(4, (navigator.hardwareConcurrency || 2) - 1); i++) make().catch(() => {}); }).catch((e) => { boot = null; throw e; }));
+    }).then(make).then(() => { for (let i = 1; i < Math.min(5, (navigator.hardwareConcurrency || 2) - 1); i++) make().catch(() => {}); }).catch((e) => { boot = null; throw e; }));
   }
   // อ่านหลายแบบแล้วโหวต หยุดทันทีที่สองแบบตรงกันและไม่มีค่าอื่นแย้ง
   async function text(list, chars, pick) {
@@ -1811,15 +1823,40 @@ const ScreenRead = (() => {
     return a;
   }
 
+  // คลี่ผิวลูกครั้งเดียวต่อภาพ แต่ละเกณฑ์สีใช้ซ้ำได้
+  const FK = 150, FW = Math.round(Math.PI * FK), FH = Math.round(FK * 1.1);
+  function flatten(a, ball, t) {
+    if (a.flat && a.flat.t === t) return a.flat;
+    const K = FK, W = FW, H = FH, r = ball.r, S = Math.sin(t), C = Math.cos(t), F = a.flat = new Float32Array(W * H * 3), d = a.d, sx = new Float64Array(W); F.t = t; for (let x = 0; x < W; x++) sx[x] = Math.sin((x - W / 2) / K);
+    for (let y = 0, n = 0; y < H; y++) { const la = (y - H / 2) / K, cl = Math.cos(la), v = Math.sin(la); for (let x = 0; x < W; x++, n += 3) {
+      const u = cl * sx[x], px = ball.x - a.x - .5 + r * (u * C - v * S), py = ball.y - a.y - .5 + r * (u * S + v * C), x0 = Math.floor(px), y0 = Math.floor(py), fx = px - x0, fy = py - y0;
+      if (x0 >= 0 && y0 >= 0 && x0 < a.w - 1 && y0 < a.h - 1) { const i = (y0 * a.w + x0) * 4, e = i + a.w * 4, p = (1 - fx) * (1 - fy), q = fx * (1 - fy), z = (1 - fx) * fy, l = fx * fy; for (let k = 0; k < 3; k++) F[n + k] = d[i + k] * p + d[i + 4 + k] * q + d[e + k] * z + d[e + 4 + k] * l; }
+    } }
+    return F;
+  }
+  // ฝนตกและลูกหมุนอยู่: เลื่อนผิวลูกแต่ละเฟรมให้ตัวเลขทับกันก่อน แล้วเอาค่ากลาง เม็ดฝนหายแต่ตัวเลขไม่เบลอ
+  function spun(frames, ball, t, pa) {
+    const W = FW, H = FH, K = FK, S = Math.sin(t), C = Math.cos(t), r = ball.r, lime = (F, i) => F[i + 1] > 120 && F[i + 1] - F[i] > F[i + 1] * .25 && F[i + 1] - F[i + 2] > F[i + 1] * .13;
+    const P = frames.map((f) => { const F = flatten({ d: f.d, x: f.x, y: f.y, w: f.w, h: f.h }, ball, t), m = new Uint8Array(W * H); for (let i = 0; i < m.length; i++) m[i] = lime(F, i * 3) ? 1 : 0; return { F, m, s: 0 }; });
+    const off = new Uint8Array(W * H); // บริเวณจุดสปิน อยู่กับที่ ไม่หมุนตามผิวลูก
+    if (pa.disc) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const la = (y - H / 2) / K, u = Math.cos(la) * Math.sin((x - W / 2) / K), v = Math.sin(la), dx = Math.abs(ball.x + r * (u * C - v * S) - pa.disc.x) / r, dy = Math.abs(ball.y + r * (u * S + v * C) - pa.disc.y) / r; if (dx * dx + dy * dy < .05 || dx < .36 && dy < .1 || dy < .36 && dx < .1) off[y * W + x] = 1; }
+    const N = P.length, Z = P[N - 1], rows = []; for (let y = Math.round(H * .25); y < H * .75; y += 2) if (Math.abs(y - H / 2) > K * .06) rows.push(y);
+    // การหมุนต่อเนื่อง ไล่จากเฟรมล่าสุดย้อนกลับ หาเฉพาะใกล้ค่าที่คาดไว้
+    let last = 0, step = 0;
+    for (let k = N - 2; k >= 0; k--) { let b = -1, bs = 0; const c0 = last + step; for (let s = Math.round(c0) - 26; s <= c0 + 26; s++) { let h = 0, n = 0; for (const y of rows) for (let x = 20; x < W - 20; x += 2) { const q = x + s; if (q < 20 || q >= W - 20) continue; const u = y * W + x, v = y * W + q; if (off[u] || off[v]) continue; const p = Z.m[u], w = P[k].m[v]; if (p | w) { n++; h += p & w; } } const g = n > 20 ? h / n - Math.abs(s - c0) * .0005 : -1; if (g > b) { b = g; bs = s; } } if (b < .3) { P[k].bad = true; continue; } P[k].s = bs; step = (bs - last) * .7; last = bs; }
+    const use = P.filter((p) => !p.bad); if (use.length < 4) return null;
+    const G = new Float32Array(W * H * 3), v = new Float32Array(N); G.t = t;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const u = y * W + x; for (let c = 0; c < 3; c++) { let n = 0; for (const p of use) { const q = x + p.s; if (q < 0 || q >= W || off[y * W + q]) continue; const z = p.F[(y * W + q) * 3 + c]; let j = n++; while (j && v[j - 1] > z) { v[j] = v[j - 1]; j--; } v[j] = z; } G[u * 3 + c] = n > 2 ? v[n >> 1] : pa.flat ? pa.flat[u * 3 + c] : Z.F[u * 3 + c]; } }
+    if (window.pxLog) window.pxLog.push(['spun', P.map((p) => p.bad ? 'x' : p.s)]);
+    return { ...pa, flat: G };
+  }
+
   // ตัวเลข % พันอยู่บนผิวลูก ใกล้ขอบจึงบีบและเอียงตามลูก : คลี่ผิวลูกให้แบน แล้วเก็บเฉพาะก้อนที่สูงเต็มตัว (ตัดเครื่องหมาย % ทิ้ง)
   function unwrap(img, ball, t, test, a = patched(img, ball)) {
     const r = ball.r; if (!a) return null;
     const K = 150, W = Math.round(Math.PI * K), H = Math.round(K * 1.1), c = canvas(W, H), g = c.getContext('2d', { willReadFrequently: true }), o = g.createImageData(W, H), S = Math.sin(t), C = Math.cos(t), m = new Uint8Array(W * H);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const la = (y - H / 2) / K, u = Math.cos(la) * Math.sin((x - W / 2) / K), v = Math.sin(la), px = ball.x - a.x - .5 + r * (u * C - v * S), py = ball.y - a.y - .5 + r * (u * S + v * C), x0 = Math.floor(px), y0 = Math.floor(py), fx = px - x0, fy = py - y0, q = [0, 0, 0];
-      if (x0 >= 0 && y0 >= 0 && x0 < a.w - 1 && y0 < a.h - 1) for (const [dx, dy, f] of [[0, 0, (1 - fx) * (1 - fy)], [1, 0, fx * (1 - fy)], [0, 1, (1 - fx) * fy], [1, 1, fx * fy]]) { const i = ((y0 + dy) * a.w + x0 + dx) * 4; for (let k = 0; k < 3; k++) q[k] += a.d[i + k] * f; }
-      m[y * W + x] = test(...q) ? 1 : 0;
-    }
+    const F = flatten(a, ball, t);
+    for (let i = 0; i < m.length; i++) m[i] = test(F[i * 3], F[i * 3 + 1], F[i * 3 + 2]) ? 1 : 0;
     const rd = new Uint8ClampedArray(W * H * 4); for (let i = 0; i < m.length; i++) if (m[i]) { rd[i * 4] = 2; rd[i * 4 + 1] = 255; rd[i * 4 + 2] = 150; rd[i * 4 + 3] = 255; }
     const L = []; for (let i = 0; i < m.length; i++) if (m[i] === 1) { const q = [i], p = []; m[i] = 2; let y0 = H, y1 = 0, x0 = W, x1 = 0; while (q.length) { const u = q.pop(), x = u % W, y = (u - x) / W; p.push(u); y0 = Math.min(y0, y); y1 = Math.max(y1, y); x0 = Math.min(x0, x); x1 = Math.max(x1, x); for (const v of [x ? u - 1 : -1, x < W - 1 ? u + 1 : -1, u - W, u + W]) if (v >= 0 && v < m.length && m[v] === 1) { m[v] = 2; q.push(v); } } L.push({ p, y0, y1, x0, x1, H: y1 - y0 + 1, W: x1 - x0 + 1 }); }
     // รูปิดในตัวเลข ใช้ยืนยันผล OCR (9 = รูบน, 6 = รูล่าง, 8 = สองรู, 0 = รูกลาง)
@@ -1961,9 +1998,9 @@ const ScreenRead = (() => {
       job('ground', async () => { // ตัด % ออกมาเฉพาะช่วงที่เขียวสูงกว่าเส้น
         const cols = []; for (let x = 0; x < ga.w; x++) { let y0 = ga.h, y1 = -1; for (let y = 0; y < ga.h; y++) { const i = (y * ga.w + x) * 4; if (isGreen(ga.d[i], ga.d[i + 1], ga.d[i + 2])) { y0 = Math.min(y0, y); y1 = y; } } cols.push(y1 - y0 > r * .16 ? 1 : 0); }
         let s = -1, best = [0, 0]; for (let x = 0, gap = 0; x <= ga.w; x++) { if (cols[x]) { if (s < 0) s = x; gap = 0; } else if (s >= 0 && (++gap > r * .1 || x === ga.w)) { if (x - gap - s > best[1] - best[0]) best = [s, x - gap]; s = -1; gap = 0; } }
-        if (best[1] - best[0] > r * .08) { const gb = grab(img, ga.x + best[0] - 3, ga.y, best[1] - best[0] + 7, ga.h); out.crops.ground = gb.c; const gt = (k) => (q, g, b) => g > k && g - q > 50 && g - b > 30;
-          if (isHundred(gb)) out.ground = 100;
-          else { const pa = patched(img, ball), t = out.tilt ? out.tilt.t : 0, G = [], L = [[130, 45, 25], [150, 50, 30], [110, 40, 20], [140, 50, 28], [120, 45, 25], [160, 55, 32], [175, 60, 38], [200, 70, 45]].map(([k, dr, db], i) => () => { const z = unwrap(img, ball, t, (q, g, b) => g > k && g - q > dr && g - b > db, pa); if (z && z.hundred) { G.h = (G.h || 0) + 1; return null; } if (z && z.cut) out.hidden = true; if (!z || z.cut || z.n < 2 || z.n > 5) return null; G[i] = z.sig; G[i].wall = z.wall; G[i].tick = z.tick; return z.pair ? glyphInk(z.pair, i % 2 ? 40 : 52) : null; // เขียนเลขซ้ำสองรอบ เว้นช่องไฟ OCR อ่านได้นิ่งกว่า และใช้ตรวจกันเองได้
+        const wetF = opt.frames; if (wetF && best[1] - best[0] <= r * .08) best = [0, ga.w - 1]; if (best[1] - best[0] > r * .08) { const gb = grab(img, ga.x + best[0] - 3, ga.y, best[1] - best[0] + 7, ga.h); out.crops.ground = gb.c; const gt = (k) => (q, g, b) => g > k && g - q > 50 && g - b > 30;
+          if (!wetF && isHundred(gb)) out.ground = 100;
+          else { const t = out.tilt ? out.tilt.t : 0, p0 = patched(img, ball), pa = wetF ? spun(wetF, ball, t, p0) || p0 : p0, G = [], L = [[130, 45, 25], [150, 50, 30], [110, 40, 20], [140, 50, 28], [120, 45, 25], [160, 55, 32], [175, 60, 38], [200, 70, 45]].map(([k, dr, db], i) => () => { const z = unwrap(img, ball, t, (q, g, b) => g > k && g - q > dr && g - b > db, pa); if (z && z.hundred) { G.h = (G.h || 0) + 1; return null; } if (z && z.cut) out.hidden = true; if (!z || z.cut || z.n < 2 || z.n > 5) return null; G[i] = z.sig; G[i].wall = z.wall; G[i].tick = z.tick; return z.pair ? glyphInk(z.pair, i % 2 ? 40 : 52) : null; // เขียนเลขซ้ำสองรอบ เว้นช่องไฟ OCR อ่านได้นิ่งกว่า และใช้ตรวจกันเองได้
             });
             out.ground = await text(L, '0123456789', (s, i) => { if (G.h > 1) return 100; if (!/^\d{4}$/.test(s)) return null;
               const c = [...s].map((ch, n) => { const g = G[i][n % 2], wl = G[i].wall[n % 2], open = g.every((h) => !h.length);
@@ -2038,7 +2075,7 @@ const ICON = (() => {
 const HOLE = [['dist', 'ระยะหลุม (y)'], ['height', 'หลุมสูง-ต่ำ (m)'], ['wind', 'แรงลม (m)'], ['deg', 'องศาลม (0–90°)'], ['slope', 'ลูกเอียง'], ['green', 'กรีนเอียง (ใช้กับ Bs)'], ['ground', 'พื้น (%)'], ['spin', 'Spin'], ['curve', 'Curve']];
 const CHAR = [['power', 'Power'], ['ring', 'Ring'], ['card', 'Card'], ['mascot', 'Mascot'], ['cardPs', 'Lolo (Card ตอนใช้ PS)']];
 // ค่าเริ่มต้น: ใส่ทั้งหมดไว้ที่ Power ให้ระยะสุด 1W เท่าชื่อแท็บ
-const defaults = (b) => ({ dist: 230, height: 0, wind: 5, deg: 45, slope: 0, green: 0, ground: 100, spin: 9, curve: 0, power: 15 + (BOOKS[b].max - 230) / 2, ring: 0, card: 0, mascot: 0, cardPs: 0, sShot: 0, sClub: 0, sPs: 0, head: '', rev: 5 });
+const defaults = (b) => ({ dist: 230, height: 0, wind: 5, deg: 45, slope: 0, green: 0, ground: 100, spin: 9, curve: 0, power: 15 + (BOOKS[b].max - 230) / 2, ring: 0, card: 0, mascot: 0, cardPs: 10, sShot: 0, sClub: 0, sPs: 0, head: '', rev: 6 });
 const field = ([k, l]) => `<label>${esc(l)}<input type="number" step="any" data-in="${k}"></label>`;
 const ROWS = [['aim', 'มุมเล็ง', (r) => Math.abs(r.aim).toFixed(2) + '°'], ['pb4', 'PB/4', (r) => r.pba.toFixed(2)], ['pb', 'PB', (r) => r.pb.toFixed(2)], ['', '% แรงตี', (r) => r.percent.toFixed(1)], ['cal', 'Caliper', (r) => r.caliper.toFixed(1)], ['spin', 'Spin', (r, sp) => r.spin || sp]];
 
@@ -2062,9 +2099,10 @@ for (const b in BOOKS) { state[b] = defaults(b); for (const k in state[b]) if (s
 // ค่าเริ่มต้น Spin เดิมเป็น 0 เปลี่ยนเป็น 9 ตาม Excel (ครั้งเดียว)
 for (const b in BOOKS) if (saved[b] && !saved[b].rev && state[b].spin === 0) state[b].spin = 9;
 // เวอร์ชันก่อนหน้าเคยเพิ่ม Card ตอนใช้ PS ให้ 5 โดยเข้าใจผิด ถอนออกครั้งเดียว
-for (const b in BOOKS) if (saved[b] && saved[b].rev !== 5) { if (saved[b].rev === 3) state[b].cardPs = Math.max(0, state[b].cardPs - 5); const old = +saved[b].lolo || 0; state[b].cardPs = Math.max(state[b].cardPs, old); state[b].rev = 5; } // Lolo กับ Card ตอนใช้ PS คือใบเดียวกัน รวมเป็นช่องเดียว มีผลเฉพาะท่าที่ใช้ PS
+for (const b in BOOKS) if (saved[b] && !(saved[b].rev >= 5)) { if (saved[b].rev === 3) state[b].cardPs = Math.max(0, state[b].cardPs - 5); const old = +saved[b].lolo || 0; state[b].cardPs = Math.max(state[b].cardPs, old); state[b].rev = 5; } // Lolo กับ Card ตอนใช้ PS คือใบเดียวกัน รวมเป็นช่องเดียว มีผลเฉพาะท่าที่ใช้ PS
 let autoPs = false;
 const resetPick = (b) => { Object.assign(state[b], { sShot: 0, sClub: 0, sPs: 0 }); autoPs = false; }; // เริ่มที่ Dunk 1W ไม่ใช้ PS
+for (const b in BOOKS) if (saved[b] && saved[b].rev !== 6) { if (!+state[b].cardPs) state[b].cardPs = 10; state[b].rev = 6; } // ค่าเดิมที่เป็น 0 ปรับเป็น 10 ครั้งเดียว หลังจากนั้นแก้เองได้
 for (const b in BOOKS) resetPick(b);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
 const bookOf = (el) => el.closest('[data-book]').dataset.book;
@@ -2559,24 +2597,24 @@ for (const box of document.querySelectorAll('[data-pick]')) drawPick(box);
   {
     const btn = document.querySelector('[data-live]'), stat = document.querySelector('[data-livestat]'), box = document.querySelector('[data-livebox]'), again = document.querySelector('[data-refresh]');
     const b = bookOf(btn), video = document.createElement('video'); video.muted = true; video.playsInline = true;
-    let stream = null, timer = null, busy = false, ring = null, ball = null, seen = {}, val = {}, bad = {}, degSeen = null, cand = null, nextFind = 0, moved = false, since = 0, pics = {}, again2 = false, watch = 0;
+    let stream = null, timer = null, busy = false, ring = null, ball = null, seen = {}, val = {}, bad = {}, cand = null, nextFind = 0, moved = false, since = 0, pics = {}, again2 = false, watch = 0, box0 = null, spin = null, drops = {}, wet = 0, redo = false, blind = 0, oddN = 0, tilts = [], pend = null;
     const can = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
     btn.hidden = again.hidden = !can;
     if (can) setTimeout(() => ScreenRead.warm().catch(() => {}), 800); // โหลดตัวอ่านไว้ก่อน กดเชื่อมแล้วจะได้อ่านทันที
     const say = (t, bad) => { stat.dataset.ok = ''; stat.hidden = !t; stat.textContent = t; stat.classList.toggle('bad', !!bad); };
     // ตัวจับเวลาใน worker ไม่ช้าลงตอนหน้าต่างเกมบังหน้านี้อยู่
-    function ticker(fn) { try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),150)'], { type: 'text/javascript' }))); w.onmessage = fn; return () => w.terminate(); } catch (e) { const i = setInterval(fn, 150); return () => clearInterval(i); } }
+    function ticker(fn) { try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),33)'], { type: 'text/javascript' }))); w.onmessage = fn; return () => w.terminate(); } catch (e) { const i = setInterval(fn, 33); return () => clearInterval(i); } }
     function stop(t) { if (timer) timer(); timer = null; again.disabled = false; again.textContent = 'รีเฟรชจอ อ่านช็อตใหม่'; if (stream) stream.getTracks().forEach((k) => k.stop()); stream = null; video.srcObject = null; btn.textContent = 'เชื่อมจอเกม อ่านค่าอัตโนมัติ'; btn.classList.remove('on'); say(t || ''); }
     async function start() {
-      try { stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 5 }, audio: false }); }
+      try { stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30 } }, audio: false }); }
       catch (e) { say(e.name === 'NotAllowedError' ? 'ยังไม่ได้เลือกหน้าต่างเกม หรือเครื่องยังไม่อนุญาตให้เบราว์เซอร์บันทึกหน้าจอ' : 'เชื่อมจอไม่ได้ ใช้ปุ่มอ่านค่าจากภาพแทนได้', true); return; }
-      ring = ball = degSeen = cand = null; seen = {}; val = {}; bad = {}; nextFind = 0; box.textContent = ''; box.hidden = true;
+      ring = ball = box0 = cand = null; seen = {}; val = {}; bad = {}; nextFind = 0; box.textContent = ''; box.hidden = true;
       video.srcObject = stream; await video.play().catch(() => {});
       stream.getVideoTracks()[0].addEventListener('ended', () => stop('หยุดเชื่อมจอแล้ว ค่าล่าสุดยังอยู่'));
       btn.textContent = 'หยุดเชื่อมจอเกม'; btn.classList.add('on'); say('กำลังหาวงลมในจอเกม…'); ScreenRead.warm().catch(() => {}); run();
     }
     // เริ่มอ่านรอบใหม่ทุกช่อง แล้วหยุดเองเมื่อครบ
-    function run() { resetPick(b); save(); renderPick(b); seen = {}; val = {}; bad = {}; pics = {}; ball = null; degSeen = cand = null; nextFind = 0; since = 0; watch = 0; again.disabled = true; again.textContent = 'กำลังอ่าน…'; if (!timer) timer = ticker(tick); }
+    function run() { resetPick(b); save(); renderPick(b); seen = {}; val = {}; bad = {}; pics = {}; cand = null; spin = null; pend = null; tilts = []; drops = {}; redo = false; blind = 0; nextFind = 0; since = 0; watch = 0; again.disabled = true; again.textContent = 'กำลังอ่าน…'; if (!timer) timer = ticker(tick); }
     function rest(miss) {
       if (timer) timer(); timer = null; again.disabled = false; again.textContent = 'รีเฟรชจอ อ่านช็อตใหม่';
       const t = new Date().toLocaleTimeString('th-TH'); say(miss.length ? `หยุดอ่านแล้ว ${t} · อ่านไม่ชัด: ${miss.join(', ')} แก้เองหรือกดรีเฟรชจอ` : `ครบทุกช่องแล้ว หยุดอ่าน ${t} · ช็อตใหม่กดรีเฟรชจอ`, miss.length);
@@ -2585,13 +2623,58 @@ for (const box of document.querySelectorAll('[data-pick]')) drawPick(box);
     function check() {
       if (!stream || !timer || val.dist === undefined) return; since = since || performance.now();
       const has = (k) => val[k] !== undefined && val[k] !== null, miss = NAMES.filter(([k]) => !has(k === 'deg' ? 'a' : k));
-      if (!miss.length && !moved && !cand) return rest([]);
+      if (!miss.length && !moved && !cand) { if (!spin || spinDone()) return rest([]); say('ครบทุกช่องแล้ว รอลูกศรลมกางเต็มที่…'); stat.dataset.ok = ''; return; }
       // เหลือแค่พื้น: เลข % อาจหมุนไปอยู่หลังลูก ตรึงช่องอื่นไว้แล้วเฝ้าดูเฉพาะพื้น
       if (miss.length === 1 && miss[0][0] === 'ground' && !cand && (bad.ground > 1 || performance.now() - since > 2500)) { putField('ground', null, b, box, pics.ground); watch = performance.now(); seen = { dist: seen.dist }; again.disabled = false; again.textContent = 'รีเฟรชจอ อ่านช็อตใหม่'; return say('เหลือพื้น: เลข % ถูกบังหรืออยู่หลังลูก หันเส้นเล็งจนเห็นเลขชัด แล้วจะใส่ให้เอง (ช่องอื่นไม่ขยับตาม) หรือพิมพ์เอง', true); }
       if (performance.now() - since > 4000) { for (const [k] of miss) if (k !== 'deg') putField(k, null, b, box, pics[k]); rest(miss.map((m) => m[1])); }
     }
     const frame = () => { const w = video.videoWidth, h = video.videoHeight; if (!w) return null; const k = Math.min(1, 4000 / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d', { willReadFrequently: true }).drawImage(video, 0, 0, c.width, c.height); return c; };
+    // ลูกศรลมหมุนรอบแกนตัวเอง เห็นกว้างสุดราว 0.83 เท่าของความยาว ทิศแม่นที่สุดตอนนั้น : เก็บทุกเฟรมแล้วใช้เฟรมที่กางที่สุด
+    const FULL = .8;
+    const spinDone = () => spin && (spin.w >= FULL || spin.w > .5 && spin.rose && spin.fell || performance.now() - spin.t0 > 3000);
+    // เก็บภาพวงลมกับลูกทุกจังหวะ แม้กำลังรออ่านตัวเลขอยู่
+    function sample() {
+      const W = video.videoWidth; if (!W || !ring || W < ring.w) return; const k = W / ring.w, sc = (q) => ({ ...q, x: q.x * k, y: q.y * k, r: q.r * k });
+      const src = { width: W, height: video.videoHeight }; if (Math.abs(src.height / k - ring.h) > 2) return;
+      if (!watch && !(spin && spin.w >= FULL && spin.n % 4)) {
+        const w = WindRing.still(video, sc(ring)) && WindRing.at(video, sc(ring));
+        if (w) {
+          if (spin && near(spin.a, w.a) > 3) { if (++spin.off > 2) spin = null; } else if (spin) spin.off = 0;
+          if (!spin) spin = { a: w.a, w: w.wide, t0: performance.now(), n: 0, off: 0, lo: w.wide };
+          else if (!spin.off) { if (w.wide > spin.w) { spin.w = w.wide; spin.a = w.a; spin.fell = false; if (w.wide > spin.lo + .08) spin.rose = true; } else if (w.wide < spin.w - .06) spin.fell = true; }
+        }
+      }
+      if (spin) spin.n++;
+      // มุมลูก ป้ายลม ป้ายระยะ : ปกติเก็บแค่มุมลูกไว้ดูว่ามีอะไรวิ่งผ่านไหม ถ้าฝนตกค่อยเก็บครบ
+      const R = ring.r, box = (x, y, w, h) => { x = Math.max(0, Math.round(x)); y = Math.max(0, Math.round(y)); return { x, y, w: Math.min(ring.w - x, Math.round(w)), h: Math.min(ring.h - y, Math.round(h)) }; };
+      const go = (id, q) => {
+        let o = drops[id]; if (!o || o.w !== q.w || o.h !== q.h || o.x !== q.x || o.y !== q.y) o = drops[id] = { ...q, l: [], same: 0, seen: 0 }; o.seen++;
+        const c = document.createElement('canvas'); c.width = q.w; c.height = q.h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(video, q.x * k, q.y * k, q.w * k, q.h * k, 0, 0, q.w, q.h);
+        const d = g.getImageData(0, 0, q.w, q.h).data, p = o.l[o.l.length - 1]; let n = 0, t = 0;
+        // แถบกลางลูกมีเลข % กับเส้นเขียวที่หมุนได้ จึงดูแค่ส่วนบนของลูก ซึ่งปกติไม่มีอะไรขยับ
+        if (p) { const b = ball && id === 'ball' ? ball : null, x0 = b ? Math.max(0, Math.round(b.x - b.r * .6) - q.x) : 0, x1 = b ? Math.min(q.w, x0 + 1.2 * b.r) : q.w, y0 = b ? Math.max(0, Math.round(b.y - b.r * .85) - q.y) : 0, y1 = b ? Math.min(q.h, y0 + .45 * b.r) : q.h; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x += 2) { const i = (y * q.w + x) * 4; t++; if (Math.abs(d[i] - p[i]) + Math.abs(d[i + 1] - p[i + 1]) + Math.abs(d[i + 2] - p[i + 2]) > 40) n++; } }
+        if (p && !n) { if (++o.same > (id === 'ball' ? 9 : 5)) { o.l = [d]; if (id === 'ball') wet = 0; } return; } // ภาพนิ่ง
+        o.same = 0; o.l.push(d); if (o.l.length > 9) o.l.shift();
+        if (p && id === 'ball') { const was = wet > 3; wet = n / t > .004 ? Math.min(12, wet + 3) : Math.max(0, wet - 1); if (!was && wet > 3) redo = true; }
+      };
+      go('ball', box(0, ring.y - 2.4 * R, 3 * R, 3.8 * R));
+      if (wet > 3) { go('wind', box(ring.x - R * .2, ring.y + R * .25, R * 1.4, R * .8)); if (box0) { const o = drops.dist, m = box0.h * 1.2, q = box(box0.x - box0.h * 1.8, box0.y - box0.h * 2, box0.w + box0.h * 7, box0.h * 4); go('dist', o && Math.abs(o.x - q.x) < m * .6 && Math.abs(o.y - q.y) < m * .4 ? o : q); } }
+    }
+    // ฝนวิ่งผ่านคนละที่ในแต่ละเฟรม ตัวเลขอยู่กับที่ : เอาค่ากลางของหลายเฟรม เม็ดฝนจะหายไป
+    function median(list) {
+      const L = list.length, h = L >> 1, o = new Uint8ClampedArray(list[0].length), v = new Uint8Array(L);
+      for (let i = 0; i < o.length; i++) { if (i % 4 === 3) { o[i] = 255; continue; } for (let k = 0; k < L; k++) { const t = list[k][i]; let j = k; while (j && v[j - 1] > t) { v[j] = v[j - 1]; j--; } v[j] = t; } o[i] = v[h]; }
+      return o;
+    }
+    // วางภาพที่ลบฝนแล้วทับลงในเฟรม · คืน false ถ้ายังเก็บภาพไม่พอ
+    function dry(img) {
+      const L = drops.ball && drops.ball.l; if (!L || L.length < 7) return false; const M = median(L), g = img.getContext('2d');
+      for (const id of ['ball', 'wind', 'dist']) { const o = drops[id]; if (!o || o.l.length < 5 && o.same < 5) { if (id === 'wind' || box0) return false; continue; } g.putImageData(new ImageData(id === 'ball' ? M : median(o.l), o.w, o.h), o.x, o.y); }
+      return true;
+    }
+    const rainy = () => { const o = drops.ball; return wet > 3 && o && o.l.length > 4 ? o.l.slice(-7).map((d) => ({ d, x: o.x, y: o.y, w: o.w, h: o.h })) : undefined; };
     async function tick() {
+      if (stream && timer) try { sample(); } catch (e) { console.warn(e); }
       if (busy || !stream || !timer) return; busy = true; moved = false;
       try { if (watch) await stepGround(); else { await step(); check(); } } catch (e) { console.warn(e); say(window.Tesseract ? 'อ่านค่าไม่สำเร็จ จะลองใหม่ให้เอง' : 'ต้องต่ออินเทอร์เน็ตเพื่อโหลดตัวอ่านตัวเลข จะลองใหม่ให้เอง', true); seen = {}; await new Promise((r) => setTimeout(r, 4000)); }
       busy = false;
@@ -2604,50 +2687,60 @@ for (const box of document.querySelectorAll('[data-pick]')) drawPick(box);
       const typed = !fieldOf(b, 'ground').classList.contains('miss');
       if (typed || performance.now() - watch > 120000) return rest(typed ? [] : ['พื้น']);
       const img = frame(); if (!img || !ring || ring.w !== img.width || ring.h !== img.height || !WindRing.still(img, ring)) return;
-      if (!ball || !ScreenRead.ballStill(img, ball)) ball = ScreenRead.findBall(img, ring);
-      const db = ScreenRead.distBox(img, ring.r); if (!ball || !db) return;
+      if (wet > 3 && !dry(img)) return;
+      if (!ball || !ScreenRead.ballStill(img, ball)) { ball = ScreenRead.findBall(img, ring); }
+      const db = ScreenRead.distBox(img, ring.r, box0) || (wet > 3 ? box0 : null); if (!ball || !db) return; box0 = db;
       const zs = ScreenRead.zones(img, ring, ball, db), now = {}, todo = new Set();
       for (const k of ['dist', 'ground']) if (zs[k]) { now[k] = ScreenRead.marks(k, zs[k]); if (!ScreenRead.sameMarks(seen[k], now[k])) todo.add(k); }
       if (!todo.has('ground')) return; todo.add('dist');
-      const turn = watch, o = await ScreenRead.read(img, ring, { only: todo, ball, db, zones: zs }); if (!stream || !timer || watch !== turn) return;
+      const turn = watch, o = await ScreenRead.read(img, ring, { only: todo, ball, db, zones: zs, frames: rainy() }); if (!stream || !timer || watch !== turn) return;
       seen = now;
-      if (o.dist !== null && o.dist !== undefined && o.dist !== val.dist) { rest(['พื้น']); return say('ระยะหลุมในเกมเปลี่ยนแล้ว กดรีเฟรชจอเพื่ออ่านช็อตใหม่', true); }
+      const odd = o.dist !== null && o.dist !== undefined && o.dist !== val.dist; oddN = odd ? oddN + 1 : 0; if (odd && oddN < 2) { seen = {}; return; } // ต้องเห็นเลขใหม่ซ้ำสองครั้ง
+      if (odd) { rest(['พื้น']); return say('ระยะหลุมในเกมเปลี่ยนแล้ว กดรีเฟรชจอเพื่ออ่านช็อตใหม่', true); }
       if (o.dist !== val.dist || o.ground === null || o.ground === undefined || !fieldOf(b, 'ground').classList.contains('miss')) return;
       val.ground = o.ground; put('ground', o.ground, o.crops.ground); flush(); rest([]);
     }
     async function step() {
       const img = frame(); if (!img) return;
       if (!ring || ring.w !== img.width || ring.h !== img.height || !WindRing.still(img, ring)) {
-        const t = performance.now(); if (t < nextFind) return; nextFind = t + 600;
+        const t = performance.now(); if (t < nextFind) return; nextFind = t + 300;
         const r = WindRing.find(img); if (!r || r.r > img.width * .16) { say('ยังไม่เห็นวงลม เปิดหน้าที่กำลังเล็งในเกม'); return; }
-        ring = { ...r, w: img.width, h: img.height }; ball = null; seen = {};
+        ring = { ...r, w: img.width, h: img.height }; ball = null; spin = null; seen = {};
       }
-      if (again2 || !ball || !ScreenRead.ballStill(img, ball)) { again2 = false; ball = ScreenRead.findBall(img, ring); seen.club = seen.max = null; }
-      const db = ScreenRead.distBox(img, ring.r);
-      if (!db || !ball) { say('รอหน้าจอเล็ง (ต้องเห็นป้ายระยะและลูก)'); return; }
+      if (redo) { redo = false; seen = {}; bad = {}; }
+      if (wet > 3 && !dry(img)) return say('มีฝนหรือภาพวิ่งทับ กำลังลบออก…'); // อ่านจากภาพที่ลบฝนแล้วเท่านั้น
+      if (again2 || !ball || !ScreenRead.ballStill(img, ball)) { again2 = false; ball = ScreenRead.findBall(img, ring); blind = ball ? 0 : blind + 1; if (blind > 1) wet = 12; seen.club = seen.max = null; }
+      const db = ScreenRead.distBox(img, ring.r, box0) || (wet > 3 ? box0 : null); if (db) { if (wet > 3 && !box0) { box0 = db; return; } box0 = db; }
+      if (!drops.ball || drops.ball.seen < 4) return; // ดูสองสามเฟรมก่อนว่าฝนตกไหม
+      if (!db || !ball) { if (blind > 12) { ring = null; blind = 0; } say('รอหน้าจอเล็ง (ต้องเห็นป้ายระยะและลูก)'); return; }
       // องศาลมกับลูกเอียง: คำนวณจากภาพตรง ๆ ทุกรอบ ไม่ต้องใช้ตัวอ่านตัวเลข
-      const w = WindRing.at(img, ring), tilt = ScreenRead.tilt(img, ball);
-      if (w) { if (val.a === undefined || (degSeen !== null && near(degSeen, w.a) <= 1.5 && near(val.a, w.a) >= 1)) { val.a = w.a; setDeg(b, w.a); put('deg', w.a); val.slope = undefined; } degSeen = w.a; }
+      const tilt = ScreenRead.tilt(img, ball);
+      if (spin && (val.a === undefined || near(val.a, spin.a) >= .5)) { val.a = spin.a; setDeg(b, spin.a); put('deg', spin.a); val.slope = undefined; }
       if (!tilt) { again2 = !again2; pics.slope = slopePic(img); } // ลูกอาจขยับ หาตำแหน่งใหม่รอบหน้า
       const zs = ScreenRead.zones(img, ring, ball, db);
-      if (tilt && val.a !== undefined) { const v = slopeOf(tilt, val.a); bad.slope = 0; if (val.slope === undefined || val.slope === null || Math.abs(v - val.slope) >= .2) { val.slope = v; put('slope', v, slopePic(img)); } }
+      if (tilt) { tilts.push(tilt.deg); if (tilts.length > 7) tilts.shift(); }
+      if (tilt && val.a !== undefined) { const v = slopeOf({ ...tilt, deg: tilts.slice().sort((p, q) => p - q)[tilts.length >> 1] }, val.a); // ค่ากลางหลายเฟรม กันตัวเลขแกว่ง
+        bad.slope = 0; if (val.slope === undefined || val.slope === null || Math.abs(v - val.slope) >= .2) { const m = moved; val.slope = v; put('slope', v, slopePic(img)); moved = m; } }
       else if (!tilt && (bad.slope = (bad.slope || 0) + 1) === 4) { val.slope = null; put('slope', null, pics.slope); }
       // อ่านเฉพาะช่องที่ตัวอักษรเปลี่ยน
       const now = {}, todo = new Set();
       for (const k of ['dist', 'height', 'wind', 'ground', 'club', 'max']) { if (!zs[k]) continue; now[k] = ScreenRead.marks(k, zs[k]); if (!ScreenRead.sameMarks(seen[k], now[k])) { todo.add(k); bad[k] = 0; } else if (bad[k] === 1) todo.add(k); }
-      if (todo.has('club') || todo.has('max') || cand) { todo.add('club'); todo.add('max'); }
+      if (todo.has('club') || todo.has('max')) { todo.add('club'); todo.add('max'); }
+      else if (cand && performance.now() - cand.t > 100) { const c = cand; cand = null; if (val.max !== c.key) { val.max = c.key; putMax(c.club, c.max, b, box); fillInputs(b); dirty = true; moved = true; } } // เฟรมหลังตัวอักษรยังเหมือนเดิม = ยืนยันแล้ว ไม่ต้องอ่านซ้ำ
+      if (todo.has('ground') && Number.isFinite(val.ground) && !todo.has('dist')) todo.delete('ground'); // ลูกหมุนไปเรื่อย ๆ แต่ % ไม่เปลี่ยนจนกว่าจะช็อตใหม่
       flush(); if (!todo.size) { if (!window.Tesseract) return; if (stat.dataset.ok !== '1') done(); return; }
       if (!val.any) say('กำลังโหลดตัวอ่านตัวเลข… (ครั้งแรกอาจนานหน่อย)');
       const on = (k, o) => {
         if (!stream || !timer || k === 'club' || k === 'max') return; val.any = 1; pics[k] = o.crops[k];
         const v = o[k]; if (v === null || v === undefined) { bad[k] = (bad[k] || 0) + 1; if (bad[k] > 1 && val[k] !== null) { val[k] = null; put(k, null, o.crops[k]); } return; }
-        bad[k] = 0; if (k === 'dist' && val.dist !== v) { fresh = true; for (const n of ['height', 'wind', 'ground']) if (!todo.has(n)) val[n] = undefined; } if (val[k] !== v) { val[k] = v; put(k, v, o.crops[k]); }
+        if (k === 'dist' && wet > 3 && val.dist && v !== val.dist && v !== pend) { pend = v; moved = true; return; } if (k === 'dist') pend = null; // ฝนตก ระยะจะเปลี่ยนต้องอ่านได้ตรงกันสองครั้ง
+        bad[k] = 0; if (k === 'dist' && val.dist !== v) { tilts = []; fresh = true; for (const n of ['height', 'wind', 'ground']) if (!todo.has(n)) val[n] = undefined; } if (val[k] !== v) { val[k] = v; put(k, v, o.crops[k]); }
       };
-      const o = await ScreenRead.read(img, ring, { only: todo, ball, db, zones: zs, tilt, on }); if (!stream) return;
-      Object.assign(seen, now); if (fresh) { fresh = false; seen = { dist: now.dist, club: now.club, max: now.max }; for (const n of ['height', 'wind', 'ground']) if (!todo.has(n)) val[n] = undefined; else seen[n] = now[n]; } // ช็อตใหม่ อ่านทุกช่องใหม่ แม้เลขเหมือนเดิม
-      if (todo.has('max')) { // หลอดต้องอ่านได้ตรงกันสองรอบก่อนปรับ เพราะตอนเปลี่ยนไม้ตัวเลขกับชื่อไม้อาจเปลี่ยนไม่พร้อมกัน
+      const shot = performance.now(), o = await ScreenRead.read(img, ring, { only: todo, ball, db, zones: zs, tilt, on, frames: rainy() }); if (!stream) return;
+      Object.assign(seen, now); if (pend !== null) seen.dist = null; if (fresh) { fresh = false; seen = { dist: now.dist, club: now.club, max: now.max }; for (const n of ['height', 'wind', 'ground']) if (!todo.has(n)) val[n] = undefined; else seen[n] = now[n]; } // ช็อตใหม่ อ่านทุกช่องใหม่ แม้เลขเหมือนเดิม
+      if (todo.has('max')) { // หลอดต้องเหมือนเดิมในเฟรมถัดไปก่อนปรับ เพราะตอนเปลี่ยนไม้ตัวเลขกับชื่อไม้อาจเปลี่ยนไม่พร้อมกัน
         const f = fullBar(o.club, o.max), key = f ? o.club + o.max : null;
-        if (key && cand === key) { if (val.max !== key) { val.max = key; putMax(o.club, o.max, b, box); fillInputs(b); dirty = true; moved = true; } cand = null; } else cand = key && key !== val.max ? key : null;
+cand = key && key !== val.max ? { key, club: o.club, max: o.max, t: shot } : null;
       }
       flush(); done();
     }
