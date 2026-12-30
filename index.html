@@ -148,6 +148,11 @@ main.wrap{padding-top:20px;padding-bottom:40px}
 .psrow button[aria-pressed=true]{background:var(--flag);border-color:var(--flag);color:#3e0510}
 .res{background:#3e0510;border-radius:12px;padding:12px 14px;margin-top:12px}
 .res p{margin:0}.res .nm{font-weight:700;font-size:16px;display:flex;justify-content:space-between;gap:8px}.res .nm span{color:var(--flag);font-size:14px}
+.res .nm{align-items:center;min-height:34px}
+.cp{font:inherit;color:inherit;background:none;border:0;border-radius:8px;margin:-2px -6px;padding:2px 6px;min-height:32px;cursor:copy;user-select:text;-webkit-user-select:text;font-variant-numeric:tabular-nums}
+.cp:hover{background:#ffffff24}.cp.done{background:var(--flag);color:#3e0510}
+.cpall{font:inherit;font-size:13px;font-weight:600;min-height:34px;padding:4px 12px;border-radius:8px;border:1px solid #9a3340;background:none;color:#f5d5d8;cursor:pointer}.cpall:hover{background:#ffffff1a}
+.cp:focus-visible,.cpall:focus-visible{outline:3px solid var(--flag);outline-offset:1px}
 .res dl{margin:8px 0 0}.res dt{color:#f5d5d8;font-size:13px}.res dd{margin:0;font-weight:800;font-variant-numeric:tabular-nums}
 .res dd small{display:block;font-size:12px;font-weight:500;color:#f5d5d8}
 .res dl.two{margin:0}.res dl.two>div,.res .hd{display:grid;grid-template-columns:.8fr 1.2fr 1.2fr;align-items:center;column-gap:6px}.res .hd{margin-top:10px;font-size:14px;font-weight:600;color:#f5d5d8;align-items:end}
@@ -2117,9 +2122,23 @@ function renderPick(b) {
   const cell = (r, f) => r.ok && r.reach ? f(r) : '–';
   const row = (t, cls, f) => `<div class="${cls}"><dt>${t}</dt>${rs.map((r, x) => `<dd${on(x)}>${cell(r, f)}</dd>`).join('')}</div>`;
   const bad = rs.map((r, i) => r.ok && r.reach ? '' : `${i ? 'ลมต้าน: ' : 'ลมส่ง: '}${!(s.dist > 0) ? 'ใส่ระยะหลุมก่อน' : r.ok ? `ไปไม่ถึง (หลอด ${r.range.toFixed(0)}y)` : 'หาแรงที่ลงพอดีไม่ได้ ไกลหรือใกล้เกินไป'}`).filter(Boolean);
+  const cp = (v, unit = '') => `<button type="button" class="cp" data-copy="${v}" title="คลิกเพื่อคัดลอก ${v}" aria-label="คัดลอก ${v}">${v}${unit}</button>`;
+  const say = (x) => { const q = rs[x]; return `${name} · ${x ? 'ลมต้าน' : 'ลมส่ง'}\nมุมเล็ง ${Math.abs(q.aim).toFixed(2)}°${Math.abs(q.aim) < .005 ? '' : q.pb < 0 ? ' (ไปทางเดียวกับลม)' : ' (สวนทางลม)'}\nCaliper ${q.caliper.toFixed(1)}\nSpin ${s.spin}`; };
+  const all = (act < 0 ? sides : [act]).filter((x) => rs[x].ok && rs[x].reach).map(say).join('\n\n');
   const dir = (r) => Math.abs(r.aim) < .005 ? '' : `<small>${r.pb < 0 ? 'ไปทางเดียวกับลม' : 'สวนทางลม'}</small>`;
-  box.innerHTML = `<p class="nm">${name}</p><div class="hd"><span></span>${['ลมส่ง', 'ลมต้าน'].map((t, x) => `<span${on(x)}>${t}${x === act ? '<i>ในเกม</i>' : ''}</span>`).join('')}</div><dl class="two">${row('มุมเล็ง', 'aim', (r) => Math.abs(r.aim).toFixed(2) + '°' + dir(r))}${row('Caliper', 'cal', (r) => r.caliper.toFixed(1))}${row('Spin', 'spin', () => s.spin)}</dl>${bad.length ? `<p class="bad">${bad.join('<br>')}</p>` : ''}`;
+  box.innerHTML = `<div class="nm"><b>${name}</b>${all ? `<button type="button" class="cpall" data-copy="${all}">คัดลอกทั้งหมด</button>` : ''}</div><div class="hd"><span></span>${['ลมส่ง', 'ลมต้าน'].map((t, x) => `<span${on(x)}>${t}${x === act ? '<i>ในเกม</i>' : ''}</span>`).join('')}</div><dl class="two">${row('มุมเล็ง', 'aim', (r) => cp(Math.abs(r.aim).toFixed(2), '°') + dir(r))}${row('Caliper', 'cal', (r) => cp(r.caliper.toFixed(1)))}${row('Spin', 'spin', () => cp(s.spin))}</dl>${bad.length ? `<p class="bad">${bad.join('<br>')}</p>` : ''}`;
 }
+// คลิกตัวเลขเพื่อคัดลอก
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) { /* ใช้วิธีสำรอง */ }
+  const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { /* คัดลอกไม่ได้ */ } a.remove(); return ok;
+}
+document.addEventListener('click', async (e) => {
+  const t = e.target.closest('[data-copy]'); if (!t || getSelection().toString()) return; // กำลังลากเลือกข้อความอยู่ ไม่ต้องคัดลอกแทน
+  const ok = await copyText(t.dataset.copy), all = t.closest('.res').querySelector('.cpall'); if (!all) return;
+  all.textContent = !ok ? 'คัดลอกไม่ได้ ลากเลือกแล้วกด Cmd+C' : t === all ? 'คัดลอกแล้ว ✓' : `คัดลอก ${t.dataset.copy} แล้ว ✓`; for (const x of document.querySelectorAll('.done')) x.classList.remove('done'); t.classList.add('done');
+  clearTimeout(all.tm); all.tm = setTimeout(() => { all.textContent = 'คัดลอกทั้งหมด'; for (const x of document.querySelectorAll('.done')) x.classList.remove('done'); }, 1500);
+});
 document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-sel]'); if (!t) return; const b = bookOf(t), s = state[b];
   s[t.dataset.sel] = +t.dataset.v;
